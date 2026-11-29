@@ -1,38 +1,42 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Messages;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Pharaonic\Laravel\Messages\Models\Message;
 
 class MessagesServiceProvider extends ServiceProvider
 {
-    /**
-     * Register services.
-     *
-     * @return void
-     */
-    public function register()
+    public function register(): void
     {
-        // Migration Loading
-        $this->loadMigrationsFrom(__DIR__ . '/database/migrations');
+        $this->mergeConfigFrom(__DIR__.'/../config/messages.php', 'pharaonic.messages');
     }
 
-    /**
-     * Bootstrap services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function boot(): void
     {
-        // Publishes
-        $this->publishes([
-            __DIR__ . '/database/migrations/2021_02_01_000018_create_messages_table.php' => database_path('migrations/2021_02_01_000018_create_messages_table.php'),
-        ], ['pharaonic', 'laravel-messages']);
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
-        // Directive
-        Blade::if('messageable', function ($minutes) {
-            return Message::messageable(request(), $minutes);
+        // Deprecated since 6.0.0: throttle with Laravel's RateLimiter instead.
+        $app = $this->app;
+
+        Blade::if('messageable', function (int $minutes = 10) use ($app): bool {
+            $request = $app->make('request');
+
+            return $request instanceof Request && Message::messageable($request, $minutes);
         });
+
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__.'/../config/messages.php' => $this->app->configPath('pharaonic/messages.php'),
+            ], ['pharaonic', 'laravel-messages', 'pharaonic-config', 'messages-config']);
+
+            $this->publishes([
+                __DIR__.'/../database/migrations' => $this->app->databasePath('migrations'),
+            ], ['pharaonic', 'laravel-messages', 'pharaonic-migrations', 'messages-migrations']);
+        }
     }
 }

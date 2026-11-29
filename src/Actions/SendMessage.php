@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pharaonic\Laravel\Messages\Actions;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Event;
+use InvalidArgumentException;
+use Pharaonic\Laravel\Messages\Events\MessageReceived;
+use Pharaonic\Laravel\Messages\Models\Message;
+
+/**
+ * Store a new message, its sender and its attachment, then dispatch
+ * MessageReceived once the transaction committed.
+ *
+ * @internal
+ */
+final class SendMessage
+{
+    /**
+     * The sender attributes that fill the ones the message leaves out.
+     */
+    private const SENDER_ATTRIBUTES = ['name', 'email', 'mobile_code', 'mobile_number'];
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     *
+     * @throws InvalidArgumentException when the sender is not saved.
+     */
+    public function handle(Message $message, array $attributes, ?Model $sender, ?UploadedFile $attachment): void
+    {
+        if ($sender !== null && ! $sender->exists) {
+            throw new InvalidArgumentException('The sender of a message must be a saved model.');
+        }
+
+        if ($sender !== null) {
+            foreach (self::SENDER_ATTRIBUTES as $key) {
+                if (($attributes[$key] ?? null) === null && $sender->getAttribute($key) !== null) {
+                    $attributes[$key] = $sender->getAttribute($key);
+                }
+            }
+
+            $message->sender()->associate($sender);
+        }
+
+        if ($attachment !== null) {
+            $attributes['attachment'] = $attachment;
+        }
+
+        $message->fill($attributes);
+        $message->getConnection()->transaction(function () use ($message): void {
+            $message->save();
+        });
+
+        Event::dispatch(new MessageReceived($message));
+    }
+}
