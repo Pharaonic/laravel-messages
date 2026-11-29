@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## 8.0.0 - Unreleased
+## 8.0.0 - 2026-11-29
 
 `8.x` supports Laravel 8 on PHP 8.0 and 8.1.
 
@@ -12,7 +12,7 @@ All notable changes to this project are documented here.
 - Requires `pharaonic/laravel-has-files` `^8.0`.
 - The same API, configuration, migration and behavior as 7.0.0.
 
-## 7.0.0 - Unreleased
+## 7.0.0 - 2026-11-29
 
 `7.x` supports Laravel 7 on PHP 8.0.
 
@@ -23,7 +23,7 @@ All notable changes to this project are documented here.
 - The same API, configuration, migration and behavior as 6.0.0.
 - The test suite runs on Pest.
 
-## 6.0.0 - Unreleased
+## 6.0.0 - 2026-11-29
 
 The first release of the per-Laravel-major lines. `6.x` supports Laravel 6 on PHP 8.0.
 
