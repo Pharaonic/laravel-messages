@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## 8.0.0 - Unreleased
+
+`8.x` supports Laravel 8 on PHP 8.0 and 8.1.
+
+### Compatibility
+
+- Laravel 8.75+ on PHP 8.0 or 8.1.
+- Requires `pharaonic/laravel-has-files` `^8.0`.
+- The same API, configuration, migration and behavior as 7.0.0.
+
 ## 7.0.0 - Unreleased
 
 `7.x` supports Laravel 7 on PHP 8.0.
