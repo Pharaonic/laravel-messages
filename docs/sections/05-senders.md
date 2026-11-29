@@ -5,8 +5,8 @@ A message can come from a guest or from any saved Eloquent model, usually your s
 ```php
 $message = Message::send(['message' => 'Where is my order?'], $request->user());
 
-$message->sender;      // App\User
-$message->sender_type; // "App\User"
+$message->sender;      // App\Models\User
+$message->sender_type; // "App\Models\User"
 $message->sender_id;   // 42
 ```
 
