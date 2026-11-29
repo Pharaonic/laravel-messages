@@ -26,19 +26,19 @@
         "source": "https://github.com/Pharaonic/laravel-messages"
     },
     "require": {
-        "php": ">=8.1 <8.4",
-        "illuminate/database": "^10.0",
-        "illuminate/http": "^10.0",
-        "illuminate/support": "^10.0",
-        "illuminate/view": "^10.0",
-        "pharaonic/laravel-has-files": "^10.0"
+        "php": ">=8.2 <8.5",
+        "illuminate/database": "^11.0",
+        "illuminate/http": "^11.0",
+        "illuminate/support": "^11.0",
+        "illuminate/view": "^11.0",
+        "pharaonic/laravel-has-files": "^11.0"
     },
     "require-dev": {
         "laravel/pint": "^1.20",
-        "orchestra/testbench": "^8.0",
-        "pestphp/pest": "^1.23",
+        "orchestra/testbench": "^9.0",
+        "pestphp/pest": "^3.8",
         "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^9.6.33"
+        "phpunit/phpunit": "^11.5.50"
     },
     "autoload": {
         "psr-4": {
@@ -82,7 +82,7 @@
             "advisories": {
                 "block": false,
                 "ignore": {
-                    "laravel/framework": "No fixed release within Laravel 10; the application chooses the framework release."
+                    "laravel/framework": "No fixed release within Laravel 11; the application chooses the framework release."
                 }
             }
         },
