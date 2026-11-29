@@ -5,8 +5,8 @@ Install the package with Composer. Laravel discovers the service provider, and t
 ### Requirements
 
 - PHP 8.0
-- Laravel 6.20 or newer within 6.x
-- `pharaonic/laravel-has-files` 6.x, which brings `pharaonic/laravel-uploader` for attachments (installed automatically)
+- Laravel 7.30 or newer within 7.x
+- `pharaonic/laravel-has-files` 7.x, which brings `pharaonic/laravel-uploader` for attachments (installed automatically)
 
 ### Composer Installation
 

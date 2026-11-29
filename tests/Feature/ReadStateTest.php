@@ -2,75 +2,59 @@
 
 declare(strict_types=1);
 
-namespace Pharaonic\Laravel\Messages\Tests\Feature;
-
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Pharaonic\Laravel\Messages\Models\Message;
-use Pharaonic\Laravel\Messages\Tests\TestCase;
 
-class ReadStateTest extends TestCase
-{
-    protected function tearDown(): void
-    {
-        Carbon::setTestNow();
+afterEach(function () {
+    Carbon::setTestNow();
+});
 
-        parent::tearDown();
-    }
+it('stores the read time', function () {
+    Carbon::setTestNow('2026-11-29 10:00:00');
+    $message = Message::send(['message' => 'Hi']);
 
-    public function test_mark_as_read_stores_the_read_time(): void
-    {
-        Carbon::setTestNow('2026-11-29 10:00:00');
-        $message = Message::send(['message' => 'Hi']);
+    expect($message->markAsRead())->toBeTrue()
+        ->and($message->fresh()->isRead())->toBeTrue()
+        ->and($message->fresh()->isUnread())->toBeFalse()
+        ->and($message->fresh()->read_at->format('Y-m-d H:i:s'))->toBe('2026-11-29 10:00:00');
+});
 
-        $this->assertTrue($message->markAsRead());
+it('keeps the first read time', function () {
+    Carbon::setTestNow('2026-11-29 10:00:00');
+    $message = Message::send(['message' => 'Hi']);
+    $message->markAsRead();
 
-        $this->assertTrue($message->fresh()->isRead());
-        $this->assertFalse($message->fresh()->isUnread());
-        $this->assertSame('2026-11-29 10:00:00', $message->fresh()->read_at->format('Y-m-d H:i:s'));
-    }
+    Carbon::setTestNow('2026-11-30 10:00:00');
 
-    public function test_mark_as_read_keeps_the_first_read_time(): void
-    {
-        Carbon::setTestNow('2026-11-29 10:00:00');
-        $message = Message::send(['message' => 'Hi']);
-        $message->markAsRead();
+    expect($message->markAsRead())->toBeTrue()
+        ->and($message->fresh()->read_at->format('Y-m-d H:i:s'))->toBe('2026-11-29 10:00:00')
+        ->and($message->fresh()->updated_at->format('Y-m-d H:i:s'))->toBe('2026-11-29 10:00:00');
+});
 
-        Carbon::setTestNow('2026-11-30 10:00:00');
-        $this->assertTrue($message->markAsRead());
+it('clears the read time when marked as unread', function () {
+    $message = Message::send(['message' => 'Hi']);
+    $message->markAsRead();
 
-        $this->assertSame('2026-11-29 10:00:00', $message->fresh()->read_at->format('Y-m-d H:i:s'));
-        $this->assertSame('2026-11-29 10:00:00', $message->fresh()->updated_at->format('Y-m-d H:i:s'));
-    }
+    expect($message->markAsUnread())->toBeTrue()
+        ->and($message->markAsUnread())->toBeTrue()
+        ->and($message->fresh()->read_at)->toBeNull()
+        ->and($message->fresh()->isUnread())->toBeTrue();
+});
 
-    public function test_mark_as_unread_clears_the_read_time(): void
-    {
-        $message = Message::send(['message' => 'Hi']);
-        $message->markAsRead();
+it('does not write an unsaved message', function () {
+    $message = new Message(['message' => 'Hi']);
 
-        $this->assertTrue($message->markAsUnread());
-        $this->assertTrue($message->markAsUnread());
+    expect($message->markAsRead())->toBeFalse()
+        ->and($message->markAsUnread())->toBeFalse()
+        ->and(DB::table('messages')->count())->toBe(0);
+});
 
-        $this->assertNull($message->fresh()->read_at);
-        $this->assertTrue($message->fresh()->isUnread());
-    }
+it('filters with the read and unread scopes', function () {
+    $read = Message::send(['message' => 'Read']);
+    $read->markAsRead();
+    $unread = Message::send(['message' => 'Unread']);
 
-    public function test_an_unsaved_message_is_not_written(): void
-    {
-        $message = new Message(['message' => 'Hi']);
-
-        $this->assertFalse($message->markAsRead());
-        $this->assertFalse($message->markAsUnread());
-        $this->assertSame(0, DB::table('messages')->count());
-    }
-
-    public function test_the_read_and_unread_scopes(): void
-    {
-        $read = Message::send(['message' => 'Read']);
-        $read->markAsRead();
-        $unread = Message::send(['message' => 'Unread']);
-
-        $this->assertSame([$read->getKey()], Message::read()->pluck('id')->map('intval')->all());
-        $this->assertSame([$unread->getKey()], Message::unread()->pluck('id')->map('intval')->all());
-    }
-}
+    expect(Message::read()->pluck('id')->map('intval')->all())->toBe([$read->getKey()])
+        ->and(Message::unread()->pluck('id')->map('intval')->all())->toBe([$unread->getKey()]);
+});

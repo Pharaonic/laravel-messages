@@ -8,7 +8,7 @@ Store contact-us messages from guests or signed-in models, with an optional atta
 
 ## Supported Laravel lines
 
-One branch per Laravel major, from `6.x` to the newest major. Each line's PHP range, `illuminate/*` constraint, and tools follow the Pharaonic Laravel line table. `6.x` runs PHPUnit; later lines run Pest.
+One branch per Laravel major, from `6.x` to the newest major. Each line's PHP range, `illuminate/*` constraint, and tools follow the Pharaonic Laravel line table. `6.x` runs PHPUnit, because Pest cannot install on Laravel 6; later lines run Pest.
 
 Releases 1.0.x supported Laravel 6+ on PHP 7.2+. The `N.x` lines replace them; 1.x receives no further releases. 6.0.0 moves the model to `Models\Message` with no alias, renames the `IP` and `has_read` columns, and moves attachments to Has Files 6, all documented as breaking in the changelog.
 
