@@ -23,7 +23,7 @@ protected $listen = [
 namespace App\Listeners;
 
 use App\Notifications\NewContactMessage;
-use App\User;
+use App\Models\User;
 use Illuminate\Support\Facades\Notification;
 use Pharaonic\Laravel\Messages\Events\MessageReceived;
 

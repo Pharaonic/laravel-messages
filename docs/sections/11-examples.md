@@ -7,8 +7,10 @@ A throttled route, a controller that validates and sends, and a form with an att
 - ===Routes
 
   ```php title="routes/web.php"
-  Route::get('/contact', 'ContactController@create')->name('contact');
-  Route::post('/contact', 'ContactController@store')->middleware('throttle:3,10');
+  use App\Http\Controllers\ContactController;
+
+  Route::get('/contact', [ContactController::class, 'create'])->name('contact');
+  Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:3,10');
   ```
 
 - ===Controller
@@ -127,7 +129,7 @@ Message::send(
 
 Give the customer model the inverse relation to list what each customer sent:
 
-```php title="app/Customer.php"
+```php title="app/Models/Customer.php"
 use Pharaonic\Laravel\Messages\Models\Message;
 
 public function messages()
