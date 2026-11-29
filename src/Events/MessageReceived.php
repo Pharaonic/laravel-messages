@@ -12,7 +12,5 @@ use Pharaonic\Laravel\Messages\Models\Message;
  */
 final class MessageReceived
 {
-    public function __construct(public Message $message)
-    {
-    }
+    public function __construct(public Message $message) {}
 }
