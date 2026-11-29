@@ -41,15 +41,19 @@ final class SendMessage
                     $attributes[$key] = $sender->getAttribute($key);
                 }
             }
-
-            $message->sender()->associate($sender);
         }
 
         if ($attachment !== null) {
             $attributes['attachment'] = $attachment;
         }
 
+        // The sender and the read state never come from the attributes: they are not fillable,
+        // and the sender is set after filling, from the argument only.
         $message->fill($attributes);
+
+        if ($sender !== null) {
+            $message->sender()->associate($sender);
+        }
         $message->getConnection()->transaction(function () use ($message): void {
             $message->save();
         });

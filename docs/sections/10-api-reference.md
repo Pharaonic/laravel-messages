@@ -33,7 +33,7 @@
 | `sender_id` | string, nullable | Key of the sender. |
 | `created_at`, `updated_at` | timestamps | |
 
-All of them except `id` and the timestamps are fillable, as is `attachment`.
+`name`, `email`, `mobile_code`, `mobile_number`, `subject`, `message`, `ip` and `attachment` are fillable. `sender_type`, `sender_id` and `read_at` are not: the sender comes only from the `send()` argument, and the read state only from `markAsRead()` and `markAsUnread()`.
 
 ### Event
 

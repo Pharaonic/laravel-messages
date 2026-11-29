@@ -59,6 +59,22 @@ class SendTest extends TestCase
         $this->assertSame('someone@example.com', $message->fresh()->email);
     }
 
+    public function test_the_sender_and_read_state_never_come_from_the_attributes(): void
+    {
+        $victim = User::create(['name' => 'Admin']);
+        $sender = User::create(['name' => 'Raggi']);
+        $forged = ['message' => 'Hi', 'sender_type' => $victim->getMorphClass(), 'sender_id' => $victim->getKey(), 'read_at' => '2026-01-01 00:00:00'];
+
+        $guest = Message::send($forged)->fresh();
+        $this->assertNull($guest->sender_type);
+        $this->assertNull($guest->sender_id);
+        $this->assertNull($guest->read_at);
+
+        $signed = Message::send($forged, $sender)->fresh();
+        $this->assertTrue($signed->sender->is($sender));
+        $this->assertNull($signed->read_at);
+    }
+
     public function test_an_unsaved_sender_is_refused_before_anything_is_written(): void
     {
         try {

@@ -48,8 +48,7 @@ class Message extends Model implements HasFilesContract
         'name', 'email',
         'mobile_code', 'mobile_number',
         'subject', 'message',
-        'ip', 'read_at',
-        'sender_type', 'sender_id',
+        'ip',
         'attachment',
     ];
 

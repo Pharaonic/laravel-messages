@@ -29,6 +29,7 @@ The first release of the per-Laravel-major lines. `6.x` supports Laravel 6 on PH
   Before Laravel 10, `dropColumn()` on SQLite needs `doctrine/dbal`.
 - Breaking: attachments are stored through Laravel Has Files 6 and read with `$message->file('attachment')`; `$message->attachment` no longer returns the file. Attachments stored by 1.x are not carried over, since Has Files 6 has no upgrade path from 3.x.
 - Breaking: `send()` takes the validated attributes, the sender and the attachment instead of the request; it no longer reads the request input or its user. Pass `$request->ip()` as `ip`.
+- Breaking: `sender_type`, `sender_id` and `read_at` are no longer fillable, so mass-assigned attributes cannot forge a sender or a read state; the sender comes only from the `send()` argument.
 - Breaking: the model moves from `Pharaonic\Laravel\Messages\Message` to `Pharaonic\Laravel\Messages\Models\Message`, with no alias; update the imports.
 - The package requires only the `illuminate/*` components it uses, instead of `laravel/framework`.
 
