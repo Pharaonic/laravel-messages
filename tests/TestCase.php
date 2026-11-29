@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pharaonic\Laravel\Messages\Tests;
 
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -100,16 +101,13 @@ abstract class TestCase extends Orchestra
         ];
     }
 
+    /**
+     * Has Files runs its events after real commits, so tests are not wrapped in a transaction.
+     */
     public function refreshDatabase()
     {
-        if ($this->usingInMemoryDatabase()) {
-            $this->refreshInMemoryDatabase();
-
-            return;
-        }
-
-        // Has Files runs its events after real commits, so tests are not wrapped in a transaction.
         $this->artisan('migrate:fresh');
+        $this->app[Kernel::class]->setArtisan(null);
     }
 
     public function text(string $name = 'notes.txt', string $content = "Some plain notes.\n"): UploadedFile
