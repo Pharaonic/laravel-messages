@@ -2,157 +2,131 @@
 
 declare(strict_types=1);
 
-namespace Pharaonic\Laravel\Messages\Tests\Feature;
-
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
-use InvalidArgumentException;
 use Pharaonic\Laravel\Messages\Events\MessageReceived;
 use Pharaonic\Laravel\Messages\Models\Message;
 use Pharaonic\Laravel\Messages\Tests\Fixtures\User;
-use Pharaonic\Laravel\Messages\Tests\TestCase;
 
-class SendTest extends TestCase
-{
-    public function test_it_stores_a_guest_message(): void
-    {
-        $message = Message::send([
-            'name' => 'Guest',
-            'email' => 'guest@example.com',
-            'subject' => 'Hello',
-            'message' => 'Hi there',
-            'ip' => '10.0.0.1',
-        ]);
+it('stores a guest message', function () {
+    $message = Message::send([
+        'name' => 'Guest',
+        'email' => 'guest@example.com',
+        'subject' => 'Hello',
+        'message' => 'Hi there',
+        'ip' => '10.0.0.1',
+    ]);
 
-        $this->assertTrue($message->exists);
-        $this->assertSame('Guest', $message->fresh()->name);
-        $this->assertSame('10.0.0.1', $message->fresh()->ip);
-        $this->assertNull($message->sender_type);
-        $this->assertNull($message->sender);
-        $this->assertTrue($message->isUnread());
-    }
+    expect($message->exists)->toBeTrue()
+        ->and($message->fresh()->name)->toBe('Guest')
+        ->and($message->fresh()->ip)->toBe('10.0.0.1')
+        ->and($message->sender_type)->toBeNull()
+        ->and($message->sender)->toBeNull()
+        ->and($message->isUnread())->toBeTrue();
+});
 
-    public function test_the_sender_fills_the_attributes_left_out(): void
-    {
-        $user = User::create(['name' => 'Raggi', 'email' => 'raggi@example.com', 'mobile_code' => '+20', 'mobile_number' => '100']);
+it('fills the attributes left out from the sender', function () {
+    $user = User::create(['name' => 'Raggi', 'email' => 'raggi@example.com', 'mobile_code' => '+20', 'mobile_number' => '100']);
 
-        $message = Message::send(['message' => 'Hi', 'email' => null], $user);
-        $fresh = $message->fresh();
+    $fresh = Message::send(['message' => 'Hi', 'email' => null], $user)->fresh();
 
-        $this->assertSame('Raggi', $fresh->name);
-        $this->assertSame('raggi@example.com', $fresh->email);
-        $this->assertSame('+20', $fresh->mobile_code);
-        $this->assertSame('100', $fresh->mobile_number);
-        $this->assertSame($user->getMorphClass(), $fresh->sender_type);
-        $this->assertSame((string) $user->getKey(), (string) $fresh->sender_id);
-        $this->assertTrue($fresh->sender->is($user));
-    }
+    expect($fresh->name)->toBe('Raggi')
+        ->and($fresh->email)->toBe('raggi@example.com')
+        ->and($fresh->mobile_code)->toBe('+20')
+        ->and($fresh->mobile_number)->toBe('100')
+        ->and($fresh->sender_type)->toBe($user->getMorphClass())
+        ->and((string) $fresh->sender_id)->toBe((string) $user->getKey())
+        ->and($fresh->sender->is($user))->toBeTrue();
+});
 
-    public function test_given_attributes_win_over_the_sender(): void
-    {
-        $user = User::create(['name' => 'Raggi', 'email' => 'raggi@example.com']);
+it('lets given attributes win over the sender', function () {
+    $user = User::create(['name' => 'Raggi', 'email' => 'raggi@example.com']);
 
-        $message = Message::send(['message' => 'Hi', 'name' => 'Someone', 'email' => 'someone@example.com'], $user);
+    $fresh = Message::send(['message' => 'Hi', 'name' => 'Someone', 'email' => 'someone@example.com'], $user)->fresh();
 
-        $this->assertSame('Someone', $message->fresh()->name);
-        $this->assertSame('someone@example.com', $message->fresh()->email);
-    }
+    expect($fresh->name)->toBe('Someone')
+        ->and($fresh->email)->toBe('someone@example.com');
+});
 
-    public function test_the_sender_and_read_state_never_come_from_the_attributes(): void
-    {
-        $victim = User::create(['name' => 'Admin']);
-        $sender = User::create(['name' => 'Raggi']);
-        $forged = ['message' => 'Hi', 'sender_type' => $victim->getMorphClass(), 'sender_id' => $victim->getKey(), 'read_at' => '2026-01-01 00:00:00'];
+it('never takes the sender or the read state from the attributes', function () {
+    $victim = User::create(['name' => 'Admin']);
+    $sender = User::create(['name' => 'Raggi']);
+    $forged = ['message' => 'Hi', 'sender_type' => $victim->getMorphClass(), 'sender_id' => $victim->getKey(), 'read_at' => '2026-01-01 00:00:00'];
 
-        $guest = Message::send($forged)->fresh();
-        $this->assertNull($guest->sender_type);
-        $this->assertNull($guest->sender_id);
-        $this->assertNull($guest->read_at);
+    $guest = Message::send($forged)->fresh();
+    expect($guest->sender_type)->toBeNull()
+        ->and($guest->sender_id)->toBeNull()
+        ->and($guest->read_at)->toBeNull();
 
-        $signed = Message::send($forged, $sender)->fresh();
-        $this->assertTrue($signed->sender->is($sender));
-        $this->assertNull($signed->read_at);
-    }
+    $signed = Message::send($forged, $sender)->fresh();
+    expect($signed->sender->is($sender))->toBeTrue()
+        ->and($signed->read_at)->toBeNull();
+});
 
-    public function test_an_unsaved_sender_is_refused_before_anything_is_written(): void
-    {
-        try {
-            Message::send(['message' => 'Hi'], new User(['name' => 'Ghost']));
-            $this->fail('An unsaved sender was accepted.');
-        } catch (InvalidArgumentException $exception) {
-            $this->assertSame('The sender of a message must be a saved model.', $exception->getMessage());
-        }
+it('refuses an unsaved sender before anything is written', function () {
+    expect(fn () => Message::send(['message' => 'Hi'], new User(['name' => 'Ghost'])))
+        ->toThrow(InvalidArgumentException::class, 'The sender of a message must be a saved model.')
+        ->and(DB::table('messages')->count())->toBe(0);
+});
 
-        $this->assertSame(0, DB::table('messages')->count());
-    }
+it('stores the attachment', function () {
+    $file = Message::send(['message' => 'See attached'], null, $this->text('brief.txt'))->fresh()->file('attachment');
 
-    public function test_it_stores_the_attachment(): void
-    {
-        $message = Message::send(['message' => 'See attached'], null, $this->text('brief.txt'));
+    expect($file->exists())->toBeTrue()
+        ->and($file->get()->upload->name)->toBe('brief.txt')
+        ->and($file->get()->upload->path)->toStartWith('/messages/attachments/');
+});
 
-        $file = $message->fresh()->file('attachment');
+it('takes the attachment disk and path from the configuration', function () {
+    config()->set('filesystems.disks.inbox', ['driver' => 'local', 'root' => sys_get_temp_dir().'/pharaonic-messages-inbox']);
+    Storage::fake('inbox');
+    config()->set('pharaonic.messages.attachment', ['disk' => 'inbox', 'path' => 'contact']);
 
-        $this->assertTrue($file->exists());
-        $this->assertSame('brief.txt', $file->get()->upload->name);
-        $this->assertStringStartsWith('/messages/attachments/', $file->get()->upload->path);
-    }
+    $upload = Message::send(['message' => 'See attached'], null, $this->text())->file('attachment')->get()->upload;
 
-    public function test_the_attachment_disk_and_path_come_from_the_configuration(): void
-    {
-        config()->set('filesystems.disks.inbox', ['driver' => 'local', 'root' => sys_get_temp_dir().'/pharaonic-messages-inbox']);
-        Storage::fake('inbox');
-        config()->set('pharaonic.messages.attachment', ['disk' => 'inbox', 'path' => 'contact']);
+    expect($upload->disk)->toBe('inbox')
+        ->and($upload->path)->toStartWith('/contact/');
+    Storage::disk('inbox')->assertExists($upload->path);
+});
 
-        $upload = Message::send(['message' => 'See attached'], null, $this->text())->file('attachment')->get()->upload;
+it('stores attachments on the uploader disk by default', function () {
+    $upload = Message::send(['message' => 'See attached'], null, $this->text())->file('attachment')->get()->upload;
 
-        $this->assertSame('inbox', $upload->disk);
-        $this->assertStringStartsWith('/contact/', $upload->path);
-        Storage::disk('inbox')->assertExists($upload->path);
-    }
+    expect($upload->disk)->toBe('local');
+    Storage::disk('local')->assertExists($upload->path);
+});
 
-    public function test_the_default_attachment_disk_is_the_uploader_disk(): void
-    {
-        $upload = Message::send(['message' => 'See attached'], null, $this->text())->file('attachment')->get()->upload;
+it('dispatches MessageReceived once with the stored message', function () {
+    Event::fake([MessageReceived::class]);
 
-        $this->assertSame('local', $upload->disk);
-        Storage::disk('local')->assertExists($upload->path);
-    }
+    $message = Message::send(['message' => 'Hi'], null, $this->text());
 
-    public function test_it_dispatches_message_received_once_with_the_stored_message(): void
-    {
-        Event::fake([MessageReceived::class]);
+    Event::assertDispatchedTimes(MessageReceived::class, 1);
+    Event::assertDispatched(MessageReceived::class, function (MessageReceived $event) use ($message) {
+        return $event->message->is($message) && $event->message->exists && $event->message->file('attachment')->exists();
+    });
+});
 
-        $message = Message::send(['message' => 'Hi'], null, $this->text());
+it('uses the configured table', function () {
+    config()->set('pharaonic.messages.table', 'contact_messages');
+    $this->artisan('migrate:refresh', ['--path' => realpath(__DIR__.'/../../database/migrations'), '--realpath' => true]);
 
-        Event::assertDispatchedTimes(MessageReceived::class, 1);
-        Event::assertDispatched(MessageReceived::class, function (MessageReceived $event) use ($message) {
-            return $event->message->is($message) && $event->message->exists && $event->message->file('attachment')->exists();
-        });
-    }
+    Message::send(['message' => 'Hi']);
 
-    public function test_it_uses_the_configured_table(): void
-    {
-        config()->set('pharaonic.messages.table', 'contact_messages');
-        $this->artisan('migrate:refresh', ['--path' => realpath(__DIR__.'/../../database/migrations'), '--realpath' => true]);
+    expect((new Message)->getTable())->toBe('contact_messages')
+        ->and(DB::table('contact_messages')->count())->toBe(1);
+});
 
-        Message::send(['message' => 'Hi']);
+it('uses the configured connection', function () {
+    config()->set('database.connections.inbox', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
+    config()->set('pharaonic.messages.connection', 'inbox');
+    $this->artisan('migrate:refresh', ['--path' => realpath(__DIR__.'/../../database/migrations'), '--realpath' => true]);
 
-        $this->assertSame('contact_messages', (new Message)->getTable());
-        $this->assertSame(1, DB::table('contact_messages')->count());
-    }
+    $message = Message::send(['message' => 'Hi']);
 
-    public function test_it_uses_the_configured_connection(): void
-    {
-        config()->set('database.connections.inbox', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
-        config()->set('pharaonic.messages.connection', 'inbox');
-        $this->artisan('migrate:refresh', ['--path' => realpath(__DIR__.'/../../database/migrations'), '--realpath' => true]);
-
-        $message = Message::send(['message' => 'Hi']);
-
-        $this->assertSame('inbox', $message->getConnectionName());
-        $this->assertSame(1, DB::connection('inbox')->table('messages')->count());
-        $this->assertSame('Hi', Message::query()->firstOrFail()->message);
-        $this->assertSame(0, DB::table('messages')->count());
-    }
-}
+    expect($message->getConnectionName())->toBe('inbox')
+        ->and(DB::connection('inbox')->table('messages')->count())->toBe(1)
+        ->and(Message::query()->firstOrFail()->message)->toBe('Hi')
+        ->and(DB::table('messages')->count())->toBe(0);
+});

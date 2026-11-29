@@ -112,7 +112,7 @@ abstract class TestCase extends Orchestra
         $this->artisan('migrate:fresh');
     }
 
-    protected function text(string $name = 'notes.txt', string $content = "Some plain notes.\n"): UploadedFile
+    public function text(string $name = 'notes.txt', string $content = "Some plain notes.\n"): UploadedFile
     {
         $directory = sys_get_temp_dir().'/pharaonic-messages-tests/'.bin2hex(random_bytes(6));
         @mkdir($directory, 0777, true);
