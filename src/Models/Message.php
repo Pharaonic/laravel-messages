@@ -116,7 +116,7 @@ class Message extends Model implements HasFilesContract
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\MorphTo
+     * @return \Illuminate\Database\Eloquent\Relations\MorphTo<\Illuminate\Database\Eloquent\Model, $this>
      */
     public function sender()
     {
@@ -155,6 +155,9 @@ class Message extends Model implements HasFilesContract
 
     /**
      * Messages that were read.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeRead(Builder $query): Builder
     {
@@ -165,6 +168,9 @@ class Message extends Model implements HasFilesContract
 
     /**
      * Messages that were not read yet.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
      */
     public function scopeUnread(Builder $query): Builder
     {
