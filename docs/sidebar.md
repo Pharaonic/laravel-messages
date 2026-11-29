@@ -1,0 +1,18 @@
+- Getting Started
+  - [Overview](#overview)
+  - [Installation](#installation)
+  - [Configuration](#configuration)
+- Usage
+  - [Basic Usage](#basic-usage)
+  - [Senders](#senders)
+  - [Attachments](#attachments)
+  - [Read State](#read-state)
+  - [Events](#events)
+  - [Upgrading from 1.x](#upgrading)
+- API Reference
+  - [API Reference](#api-reference)
+- Examples
+  - [Use Cases](#examples)
+  - [Troubleshooting](#troubleshooting)
+- Community
+  - [Contributors](#contributors)

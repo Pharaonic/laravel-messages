@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+## 6.0.0 - Unreleased
+
+The first release of the per-Laravel-major lines. `6.x` supports Laravel 6 on PHP 8.0.
+
+### Added
+
+- `Models\Message::send($attributes, $sender, $attachment)`: stores a message from attributes the application validated. The sender's `name`, `email`, `mobile_code` and `mobile_number` fill the ones the attributes leave out, and an unsaved sender is refused with `InvalidArgumentException`.
+- `markAsUnread()`, `isRead()`, `isUnread()`, and the `read()` and `unread()` scopes. `markAsRead()` keeps the first read time.
+- The `Events\MessageReceived` event, dispatched once the message and its attachment are stored.
+- The `table`, `connection`, `attachment.disk` and `attachment.path` config options under `pharaonic.messages`, published with the `messages-config` tag; the migration is published with `messages-migrations`.
+- Feature tests, PHPStan, Laravel Pint, GitHub community files, Dependabot and a CI matrix.
+
+### Changed
+
+- Breaking: the `IP` column is renamed `ip`, `mobile_country_code` is renamed `mobile_code`, and the `has_read` column is replaced by the `read_at` timestamp. The released migration now creates them; Laravel does not run it again on a table 1.x created, so convert that table with a migration of your own before upgrading, then move code on `IP`, `mobile_country_code` or `has_read` to `ip`, `mobile_code` and `read_at` (`read()` and `unread()`). The `IP` and `has_read` attributes still read. On PostgreSQL or MySQL 8:
+
+  ```php
+  DB::statement('alter table messages rename column "IP" to ip'); // MySQL: rename column `IP` to `ip`
+  DB::statement('alter table messages rename column mobile_country_code to mobile_code');
+  Schema::table('messages', fn (Blueprint $table) => $table->timestamp('read_at')->nullable());
+  DB::table('messages')->where('has_read', true)->update(['read_at' => DB::raw('coalesce(updated_at, created_at)')]);
+  Schema::table('messages', fn (Blueprint $table) => $table->dropColumn('has_read'));
+  ```
+
+  Before Laravel 10, `dropColumn()` on SQLite needs `doctrine/dbal`.
+- Breaking: attachments are stored through Laravel Has Files 6 and read with `$message->file('attachment')`; `$message->attachment` no longer returns the file. Attachments stored by 1.x are not carried over, since Has Files 6 has no upgrade path from 3.x.
+- Breaking: `send()` takes the validated attributes, the sender and the attachment instead of the request; it no longer reads the request input or its user. Pass `$request->ip()` as `ip`.
+- Breaking: the model moves from `Pharaonic\Laravel\Messages\Message` to `Pharaonic\Laravel\Messages\Models\Message`, with no alias; update the imports.
+- The package requires only the `illuminate/*` components it uses, instead of `laravel/framework`.
+
+### Deprecated
+
+- `Message::messageable()` and the `@messageable` Blade condition: throttle with Laravel's `RateLimiter` or the `throttle` middleware.
+- The `IP` and `has_read` attributes: read `ip`, `read_at` or `isRead()`.

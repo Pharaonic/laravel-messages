@@ -1,0 +1,54 @@
+## Senders
+
+A message can come from a guest or from any saved Eloquent model, usually your signed-in user. Pass that model as the second argument of `send()`:
+
+```php
+$message = Message::send(['message' => 'Where is my order?'], $request->user());
+
+$message->sender;      // App\User
+$message->sender_type; // "App\User"
+$message->sender_id;   // 42
+```
+
+`sender()` is a polymorphic `morphTo` relation, so the sender can be a user, a customer, a vendor, or any other model. `sender_id` is a string column, so integer, UUID and ULID keys all fit.
+
+### Filled from the sender
+
+When the attributes leave out `name`, `email`, `mobile_code` or `mobile_number`, or set them to `null`, `send()` copies them from the sender, so the inbox shows who wrote even when the form only had a message field:
+
+```php
+$user = User::create(['name' => 'Raggi', 'email' => 'raggi@example.com']);
+
+$message = Message::send(['message' => 'Hi', 'email' => null], $user);
+
+$message->name;  // "Raggi"
+$message->email; // "raggi@example.com"
+```
+
+Attributes you pass win over the sender's:
+
+```php
+Message::send(['message' => 'Hi', 'email' => 'work@example.com'], $user)->email; // "work@example.com"
+```
+
+:::info Matching attribute names
+The sender fills only the attributes it has under the same names: `name`, `email`, `mobile_code` and `mobile_number`. A sender without them leaves those columns empty.
+:::
+
+### Unsaved senders
+
+A sender that is not saved yet is refused with an `InvalidArgumentException` before anything is written:
+
+```php
+Message::send(['message' => 'Hi'], new User); // InvalidArgumentException
+```
+
+### Guests
+
+Pass `null`, or leave the argument out, for a guest. The message then has no sender:
+
+```php
+$message = Message::send(['name' => 'Guest', 'email' => 'guest@example.com', 'message' => 'Hi']);
+
+$message->sender; // null
+```
