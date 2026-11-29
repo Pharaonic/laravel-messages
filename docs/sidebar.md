@@ -9,6 +9,8 @@
   - [Read State](#read-state)
   - [Events](#events)
   - [Upgrading from 1.x](#upgrading)
+- Advanced
+  - [AI Ready](#ai-ready)
 - API Reference
   - [API Reference](#api-reference)
 - Examples

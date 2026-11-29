@@ -19,7 +19,7 @@ breadcrumbs:
 card:
   topic: communication
   icon: mail
-  tags: contact-form contact-us messages inbox feedback support attachments eloquent read-state events
+  tags: contact-form contact-us messages inbox feedback support attachments eloquent read-state events ai-ready laravel-boost
   description: Store Laravel contact form messages from guests or signed-in users, with an optional attachment, read state and a received event.
 
 seo:
@@ -28,7 +28,7 @@ seo:
     - "{package.name} is a Laravel contact form package: store contact-us messages from guests or users, with an attachment, read state and events. {package.downloadsShort}+ downloads."
     - "{package.name} is a Laravel contact form package: store contact-us messages from guests or users, with an attachment, read state and events."
     - "Laravel contact form package: store contact-us messages with an attachment, read state and a received event."
-  keywords: laravel contact form, laravel contact us, laravel contact form package, laravel contact form attachment, laravel messages, laravel inbox, store contact messages laravel, laravel feedback form, laravel support messages, contact us package
+  keywords: laravel contact form, laravel contact us, laravel contact form package, laravel contact form attachment, laravel messages, laravel inbox, store contact messages laravel, laravel feedback form, laravel support messages, contact us package, laravel boost, ai ready
   author: Pharaonic
   images:
     - "{package.cover}"
