@@ -10,7 +10,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\ImageServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Pharaonic\Laravel\Files\FilesServiceProvider;
 use Pharaonic\Laravel\Messages\MessagesServiceProvider;
@@ -56,7 +55,6 @@ abstract class TestCase extends Orchestra
     protected function getPackageProviders($app)
     {
         return [
-            ImageServiceProvider::class,
             ReadableServiceProvider::class,
             UploaderServiceProvider::class,
             FilesServiceProvider::class,
