@@ -82,7 +82,7 @@ class Message extends Model implements HasFilesContract
      */
     public function getConnectionName()
     {
-        return $this->connection ?: Config::connection();
+        return parent::getConnectionName() ?: Config::connection();
     }
 
     /**
