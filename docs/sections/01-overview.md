@@ -2,6 +2,7 @@
 - Laravel Package {color=blue}
 - {release.label} {color=green}
 - {package.license} License {color=purple}
+- AI Ready {color=violet}
 :::
 
 # Messages
@@ -10,7 +11,7 @@ Messages is a Laravel contact form package: it stores the contact-us messages vi
 
 :::features
 ### One Call to Store {icon="mail"}
-Pass the attributes you validated, the sender and the attachment; the message is saved in one transaction.
+Pass the attributes you validated, the sender and the attachment; the message is saved, then MessageReceived is dispatched.
 
 ### Guests or Signed-in Senders {icon="users"}
 A signed-in sender fills the name, email and mobile the form left out, and stays linked to the message.
@@ -21,11 +22,15 @@ One file per message, stored on the disk and in the directory you configure.
 ### Read and Unread {icon="check-circle"}
 Mark messages read or unread and list either kind; a read message keeps its first read time.
 
-### Received Event {icon="bolt"}
-MessageReceived is dispatched once the message and its attachment are stored.
+### AI Ready {icon="bot"}
+Laravel Boost guideline and skill included, so php artisan boost:install teaches your coding agent the package.
 
 ### Your Table, Your Connection {icon="database"}
 Choose the table and the database connection the messages live on.
+:::
+
+:::success AI Ready
+Messages ships Laravel Boost resources: a guideline loaded in every session and a `messages-development` skill loaded when your agent builds a contact form or an inbox. Run `php artisan boost:install` and Claude Code, Cursor, Codex, Copilot or Gemini CLI store and read messages correctly. See [AI Ready](#ai-ready).
 :::
 
 :::info Quick Tip

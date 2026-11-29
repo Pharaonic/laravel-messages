@@ -9,6 +9,8 @@ badges:
     color: purple
   - label: "{package.downloadsShort}+ downloads"
     color: blue
+  - label: AI Ready · Laravel Boost
+    color: violet
 eyebrow: "{package.name}"
 title: Your contact inbox
 highlight: in one call
@@ -27,4 +29,4 @@ labels:
   copied: Copied!
 ---
 
-A Laravel contact form package: validate your form, then store the contact-us message with `Message::send()`, from a guest or from a signed-in user whose name and email fill the gaps, with an optional attachment. Mark messages read or unread, list the unread ones, and notify your team from the `MessageReceived` event.
+A Laravel contact form package: validate your form, then store the contact-us message with `Message::send()`, from a guest or from a signed-in user whose name and email fill the gaps, with an optional attachment. Mark messages read or unread, list the unread ones, and notify your team from the `MessageReceived` event. It is AI ready: `php artisan boost:install` teaches your coding agent the whole package through Laravel Boost.

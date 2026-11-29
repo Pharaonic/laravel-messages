@@ -12,6 +12,8 @@ One branch per Laravel major, from `6.x` to the newest major. Each line's PHP ra
 
 Releases 1.0.x supported Laravel 6+ on PHP 7.2+. The `N.x` lines replace them; 1.x receives no further releases. 6.0.0 moves the model to `Models\Message` with no alias, renames the `IP` and `has_read` columns, and moves attachments to Has Files 6, all documented as breaking in the changelog.
 
+From `10.x` the package ships Laravel Boost resources (`resources/boost/`: the guideline and the `messages-development` skill), with `BoostResourcesTest`, the README `AI Ready` badge and the docs `ai-ready` section. They describe only public API, are the same on every line from `10.x`, and a change to them is ported like a fix. The lines below `10.x` have none, because Boost needs Laravel 10.
+
 ## Core library
 
 None. Attachments belong to `pharaonic/laravel-has-files`, required at the same line.
