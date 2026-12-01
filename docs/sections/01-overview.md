@@ -22,10 +22,10 @@ One file per message, stored on the disk and in the directory you configure.
 Mark messages read or unread and list either kind; a read message keeps its first read time.
 
 ### Received Event {icon="bolt"}
-MessageReceived is dispatched once the message and its attachment are stored.
+MessageReceived is dispatched once the message and its attachment are stored and your outermost transaction commits; never for a rolled-back message.
 
 ### Your Table, Your Connection {icon="database"}
-Choose the table and the database connection the messages live on.
+Choose the connection and table the messages live on, and your own `Message` subclass.
 :::
 
 :::info Quick Tip
