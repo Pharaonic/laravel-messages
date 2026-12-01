@@ -8,7 +8,7 @@ Stores contact form messages from guests or signed-in models in one `messages` t
 - Validate the request first and pass only the validated attributes. The package does not read the request; pass `'ip' => $request->ip()` yourself.
 - The sender is any saved Eloquent model, or `null` for a guest. `sender_type`, `sender_id` and `read_at` are not fillable: the sender comes from the argument, the read state from `markAsRead()` and `markAsUnread()`.
 - Read the attachment with `$message->file('attachment')`, the Has Files handler; `$message->attachment` is not a reader.
-- Listen to `Events\MessageReceived` for notifications. In tests, fake it by name (`Event::fake([MessageReceived::class])`), or the attachment is not stored.
+- Listen to `Events\MessageReceived` for notifications. It is dispatched after the outermost transaction commits, never for a rolled-back message. Skip it with `Message::withoutMessageEvents(fn () => ...)` (not Eloquent's `withoutEvents()`, which stops the attachment from being stored) or `'events' => false`. In tests, fake it by name (`Event::fake([MessageReceived::class])`).
 - Throttle the contact route with Laravel's `throttle` middleware; `messageable()` and `@messageable` are deprecated.
 
 ### Main features
