@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Pharaonic\Laravel\Messages\Models\Message;
 use Pharaonic\Laravel\Messages\Services\AfterCommit;
 use Pharaonic\Laravel\Messages\Services\MessageEvents;
 use Pharaonic\Laravel\Messages\Services\Settings;
@@ -55,7 +54,7 @@ class MessagesServiceProvider extends ServiceProvider
         Blade::if('messageable', function (int $minutes = 10): bool {
             $request = Container::getInstance()->make('request');
 
-            return $request instanceof Request && Message::messageable($request, $minutes);
+            return $request instanceof Request && Settings::model()::messageable($request, $minutes);
         });
 
         if ($this->app->runningInConsole()) {
