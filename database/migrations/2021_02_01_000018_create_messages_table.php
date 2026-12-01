@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,10 +15,7 @@ use Pharaonic\Laravel\Messages\Services\Settings;
  */
 class CreateMessagesTable extends Migration
 {
-    /**
-     * @return void
-     */
-    public function up()
+    public function up(): void
     {
         Schema::connection($this->getConnection())->create($this->table(), function (Blueprint $table) {
             $table->bigIncrements('id');
@@ -40,18 +39,12 @@ class CreateMessagesTable extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
-    public function down()
+    public function down(): void
     {
         Schema::connection($this->getConnection())->dropIfExists($this->table());
     }
 
-    /**
-     * @return string|null
-     */
-    public function getConnection()
+    public function getConnection(): ?string
     {
         return Settings::connection();
     }
