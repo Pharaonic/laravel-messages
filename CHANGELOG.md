@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## 13.1.0 - Unreleased
+## 13.1.0 - 2026-12-01
 
 ### Behavior Changes from 13.0.x
 
