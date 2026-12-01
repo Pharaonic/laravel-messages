@@ -101,7 +101,8 @@ class Message extends Model implements HasFilesContract
      *
      * The sender's name, email, mobile_code and mobile_number fill the
      * ones the attributes leave out or set to null. MessageReceived is
-     * dispatched once the message and its attachment are stored.
+     * dispatched once the message and its attachment are stored and the
+     * outermost transaction committed.
      *
      * @param  array<string, mixed>  $attributes
      *
