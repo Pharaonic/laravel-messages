@@ -14,7 +14,7 @@ use Pharaonic\Laravel\Files\Definitions\File;
 use Pharaonic\Laravel\Messages\Actions\CheckMessageable;
 use Pharaonic\Laravel\Messages\Actions\MarkMessage;
 use Pharaonic\Laravel\Messages\Actions\SendMessage;
-use Pharaonic\Laravel\Messages\Support\Config;
+use Pharaonic\Laravel\Messages\Services\Settings;
 
 /**
  * A message sent through a contact form, by a guest or by a model (the sender),
@@ -74,7 +74,7 @@ class Message extends Model implements HasFilesContract
      */
     public function getTable()
     {
-        return $this->table ?: Config::table();
+        return $this->table ?: Settings::table();
     }
 
     /**
@@ -82,7 +82,7 @@ class Message extends Model implements HasFilesContract
      */
     public function getConnectionName()
     {
-        return parent::getConnectionName() ?: Config::connection();
+        return parent::getConnectionName() ?: Settings::connection();
     }
 
     /**
@@ -90,8 +90,8 @@ class Message extends Model implements HasFilesContract
      */
     public function fileables(): array
     {
-        $attachment = File::make('attachment')->path(Config::attachmentPath());
-        $disk = Config::attachmentDisk();
+        $attachment = File::make('attachment')->path(Settings::attachmentPath());
+        $disk = Settings::attachmentDisk();
 
         return [$disk === null ? $attachment : $attachment->disk($disk)];
     }
