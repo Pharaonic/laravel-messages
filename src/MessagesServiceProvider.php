@@ -8,12 +8,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Pharaonic\Laravel\Messages\Models\Message;
+use Pharaonic\Laravel\Messages\Services\Settings;
 
 class MessagesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/messages.php', 'pharaonic.messages');
+
+        // 6.0 published the migration importing Support\Config; keep that copy working.
+        if (! class_exists('Pharaonic\Laravel\Messages\Support\Config', false)) {
+            class_alias(Settings::class, 'Pharaonic\Laravel\Messages\Support\Config');
+        }
     }
 
     public function boot(): void
