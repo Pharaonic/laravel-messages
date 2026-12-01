@@ -26,6 +26,11 @@ final class Settings
         return self::string('pharaonic.messages.table') ?? 'messages';
     }
 
+    public static function events(): bool
+    {
+        return Config::get('pharaonic.messages.events', true) !== false;
+    }
+
     public static function attachmentDisk(): ?string
     {
         return self::string('pharaonic.messages.attachment.disk');
