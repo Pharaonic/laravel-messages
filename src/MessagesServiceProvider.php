@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pharaonic\Laravel\Messages;
 
+use Illuminate\Container\Container;
 use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Events\TransactionRolledBack;
@@ -48,10 +49,10 @@ class MessagesServiceProvider extends ServiceProvider
         });
 
         // Deprecated since 6.0.0: throttle with Laravel's RateLimiter instead.
-        $app = $this->app;
-
-        Blade::if('messageable', function (int $minutes = 10) use ($app): bool {
-            $request = $app->make('request');
+        // The request is resolved from the current container on every check, so a
+        // long-running worker (Octane) never reads the request it booted with.
+        Blade::if('messageable', function (int $minutes = 10): bool {
+            $request = Container::getInstance()->make('request');
 
             return $request instanceof Request && Message::messageable($request, $minutes);
         });
