@@ -6,6 +6,8 @@ namespace Pharaonic\Laravel\Messages\Services;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Lang;
+use InvalidArgumentException;
+use Pharaonic\Laravel\Messages\Models\Message;
 
 /**
  * Reads the package settings under `pharaonic.messages`.
@@ -20,6 +22,22 @@ final class Settings
     public static function connection(): ?string
     {
         return self::string('pharaonic.messages.connection');
+    }
+
+    /**
+     * @return class-string<Message>
+     *
+     * @throws InvalidArgumentException when the option names another class.
+     */
+    public static function model(): string
+    {
+        $model = self::string('pharaonic.messages.model') ?? Message::class;
+
+        if ($model !== Message::class && ! is_subclass_of($model, Message::class)) {
+            throw new InvalidArgumentException(self::translate('invalid_model', ['model' => $model]));
+        }
+
+        return $model;
     }
 
     public static function table(): string
