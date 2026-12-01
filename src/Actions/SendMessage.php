@@ -6,14 +6,14 @@ namespace Pharaonic\Laravel\Messages\Actions;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Event;
 use InvalidArgumentException;
-use Pharaonic\Laravel\Messages\Events\MessageReceived;
 use Pharaonic\Laravel\Messages\Models\Message;
+use Pharaonic\Laravel\Messages\Services\MessageEvents;
 
 /**
- * Store a new message, its sender and its attachment, then dispatch
- * MessageReceived once the transaction committed.
+ * Store a new message, its sender and its attachment in one transaction, then
+ * dispatch MessageReceived once the outermost transaction of the message's
+ * connection commits (never when it rolls back).
  *
  * @internal
  */
@@ -54,10 +54,11 @@ final class SendMessage
         if ($sender !== null) {
             $message->sender()->associate($sender);
         }
+
         $message->getConnection()->transaction(function () use ($message): void {
             $message->save();
         });
 
-        Event::dispatch(new MessageReceived($message));
+        MessageEvents::instance()->received($message);
     }
 }
