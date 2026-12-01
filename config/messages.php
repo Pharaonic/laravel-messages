@@ -25,6 +25,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Events
+    |--------------------------------------------------------------------------
+    |
+    | Dispatch MessageReceived after a message is stored and its outermost
+    | transaction committed. Turn it off to send messages without the event;
+    | Message::withoutMessageEvents() turns it off for one callback.
+    |
+    */
+
+    'events' => true,
+
+    /*
+    |--------------------------------------------------------------------------
     | Attachment
     |--------------------------------------------------------------------------
     |
