@@ -55,10 +55,16 @@ final class SendMessage
             $message->sender()->associate($sender);
         }
 
+        // Decided now, so a commit after a withoutMessageEvents() scope ended keeps it.
+        $events = MessageEvents::instance();
+        $dispatch = $events->enabled();
+
         $message->getConnection()->transaction(function () use ($message): void {
             $message->save();
         });
 
-        MessageEvents::instance()->received($message);
+        if ($dispatch) {
+            $events->received($message);
+        }
     }
 }

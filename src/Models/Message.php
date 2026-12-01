@@ -14,6 +14,7 @@ use Pharaonic\Laravel\Files\Definitions\File;
 use Pharaonic\Laravel\Messages\Actions\CheckMessageable;
 use Pharaonic\Laravel\Messages\Actions\MarkMessage;
 use Pharaonic\Laravel\Messages\Actions\SendMessage;
+use Pharaonic\Laravel\Messages\Services\MessageEvents;
 use Pharaonic\Laravel\Messages\Services\Settings;
 
 /**
@@ -114,6 +115,21 @@ class Message extends Model implements HasFilesContract
         (new SendMessage)->handle($message, $attributes, $sender, $attachment);
 
         return $message;
+    }
+
+    /**
+     * Run the callback without dispatching MessageReceived for the messages it
+     * sends, including when their transaction commits after the callback returned.
+     * Scopes nest; Eloquent's own model events and other events still run.
+     *
+     * @template TResult
+     *
+     * @param  callable(): TResult  $callback
+     * @return TResult
+     */
+    public static function withoutMessageEvents(callable $callback): mixed
+    {
+        return MessageEvents::instance()->without($callback);
     }
 
     /**
