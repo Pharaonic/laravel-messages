@@ -37,6 +37,7 @@ class MessagesServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'messages');
 
         Event::listen(TransactionBeginning::class, function (TransactionBeginning $event): void {
             AfterCommit::instance()->began($event);
@@ -65,6 +66,10 @@ class MessagesServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../database/migrations' => $this->app->databasePath('migrations'),
             ], ['pharaonic', 'laravel-messages', 'pharaonic-migrations', 'messages-migrations']);
+
+            $this->publishes([
+                __DIR__.'/../resources/lang' => lang_path('vendor/messages'),
+            ], ['pharaonic', 'laravel-messages', 'pharaonic-translations', 'messages-translations']);
         }
     }
 }

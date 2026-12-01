@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use InvalidArgumentException;
 use Pharaonic\Laravel\Messages\Models\Message;
 use Pharaonic\Laravel\Messages\Services\MessageEvents;
+use Pharaonic\Laravel\Messages\Services\Settings;
 
 /**
  * Store a new message, its sender and its attachment in one transaction, then
@@ -32,7 +33,7 @@ final class SendMessage
     public function handle(Message $message, array $attributes, ?Model $sender, ?UploadedFile $attachment): void
     {
         if ($sender !== null && ! $sender->exists) {
-            throw new InvalidArgumentException('The sender of a message must be a saved model.');
+            throw new InvalidArgumentException(Settings::translate('unsaved_sender'));
         }
 
         if ($sender !== null) {
