@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Pharaonic\Laravel\Messages\Support\Config;
+use Pharaonic\Laravel\Messages\Services\Settings;
 
 /**
  * Released in 1.0.0; the file name and class never change. From 6.0.0 it
@@ -53,11 +53,11 @@ class CreateMessagesTable extends Migration
      */
     public function getConnection()
     {
-        return Config::connection();
+        return Settings::connection();
     }
 
     private function table(): string
     {
-        return Config::table();
+        return Settings::table();
     }
 }
