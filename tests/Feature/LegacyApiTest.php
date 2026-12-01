@@ -53,6 +53,19 @@ class LegacyApiTest extends TestCase
         $this->assertTrue(Blade::check('messageable', 0));
     }
 
+    public function test_the_messageable_blade_condition_follows_a_swapped_request(): void
+    {
+        Carbon::setTestNow('2026-11-29 10:00:00');
+        Message::send(['message' => 'Hi', 'ip' => '10.0.0.1']);
+
+        // A long-running worker binds a new request for every one it serves.
+        $this->app->instance('request', $this->request(['message' => 'Hi'], '10.0.0.1'));
+        $this->assertFalse(Blade::check('messageable', 10));
+
+        $this->app->instance('request', $this->request(['message' => 'Hi'], '10.0.0.2'));
+        $this->assertTrue(Blade::check('messageable', 10));
+    }
+
     public function test_the_ip_and_has_read_attributes_still_read(): void
     {
         $message = Message::send(['message' => 'Hi', 'ip' => '10.0.0.1']);

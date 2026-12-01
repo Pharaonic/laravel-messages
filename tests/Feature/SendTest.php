@@ -87,6 +87,24 @@ class SendTest extends TestCase
         $this->assertSame(0, DB::table('messages')->count());
     }
 
+    public function test_senders_with_integer_keys_load_eagerly_and_filter_by_morph(): void
+    {
+        $users = [User::create(['name' => 'One']), User::create(['name' => 'Two'])];
+        Message::send(['message' => 'First'], $users[0]);
+        Message::send(['message' => 'Second'], $users[1]);
+        Message::send(['message' => 'Guest']);
+
+        $messages = Message::query()->with('sender')->orderBy('id')->get();
+
+        $this->assertTrue($messages[0]->sender->is($users[0]));
+        $this->assertTrue($messages[1]->sender->is($users[1]));
+        $this->assertNull($messages[2]->sender);
+        $this->assertSame(['Second'], Message::query()
+            ->where('sender_type', $users[1]->getMorphClass())
+            ->where('sender_id', (string) $users[1]->getKey())
+            ->pluck('message')->all());
+    }
+
     public function test_it_stores_the_attachment(): void
     {
         $message = Message::send(['message' => 'See attached'], null, $this->text('brief.txt'));
