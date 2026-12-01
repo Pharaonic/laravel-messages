@@ -6,14 +6,15 @@ namespace Pharaonic\Laravel\Messages\Actions;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Event;
 use InvalidArgumentException;
-use Pharaonic\Laravel\Messages\Events\MessageReceived;
 use Pharaonic\Laravel\Messages\Models\Message;
+use Pharaonic\Laravel\Messages\Services\MessageEvents;
+use Pharaonic\Laravel\Messages\Services\Settings;
 
 /**
- * Store a new message, its sender and its attachment, then dispatch
- * MessageReceived once the transaction committed.
+ * Store a new message, its sender and its attachment in one transaction, then
+ * dispatch MessageReceived once the outermost transaction of the message's
+ * connection commits (never when it rolls back).
  *
  * @internal
  */
@@ -32,7 +33,7 @@ final class SendMessage
     public function handle(Message $message, array $attributes, ?Model $sender, ?UploadedFile $attachment): void
     {
         if ($sender !== null && ! $sender->exists) {
-            throw new InvalidArgumentException('The sender of a message must be a saved model.');
+            throw new InvalidArgumentException(Settings::translate('unsaved_sender'));
         }
 
         if ($sender !== null) {
@@ -54,10 +55,17 @@ final class SendMessage
         if ($sender !== null) {
             $message->sender()->associate($sender);
         }
+
+        // Decided now, so a commit after a withoutMessageEvents() scope ended keeps it.
+        $events = MessageEvents::instance();
+        $dispatch = $events->enabled();
+
         $message->getConnection()->transaction(function () use ($message): void {
             $message->save();
         });
 
-        Event::dispatch(new MessageReceived($message));
+        if ($dispatch) {
+            $events->received($message);
+        }
     }
 }
