@@ -2,7 +2,7 @@
 
 ### Column not found: ip, mobile_code or read_at
 
-The table was created by 1.x, which named the columns `IP`, `mobile_country_code` and `has_read`. The package migration does not run again on an existing table: convert it as shown in [Upgrading from 1.x](#upgrading).
+The table was created by 1.x, which named the columns `IP`, `mobile_country_code` and `has_read`. The package migration does not run again on an existing table: convert it as shown in [From 1.x](#upgrade-guide) in the Upgrade Guide.
 
 ### Table not found after changing the table or connection
 
@@ -22,7 +22,15 @@ Has Files stores attachments on its own connection (`pharaonic.files.connection`
 
 ### InvalidArgumentException: The sender of a message must be a saved model
 
-The sender passed to `send()` has no row yet. Save it first, or pass `null` for a guest.
+The sender passed to `send()` has no row yet. Save it first, or pass `null` for a guest. The message follows the application locale (English and Arabic ship with the package); publish `--tag=messages-translations` to change it.
+
+### MessageReceived arrives after my transaction
+
+`send()` inside your own `DB::transaction()` dispatches the event only after that transaction commits, and not at all when it rolls back. Listeners that must run inside the transaction belong in the transaction itself; see [Events](#events).
+
+### The messages model must be Message or a subclass of it
+
+The `model` option names another class. Set it to `Pharaonic\Laravel\Messages\Models\Message` or a class that extends it.
 
 ### $message->attachment is null
 

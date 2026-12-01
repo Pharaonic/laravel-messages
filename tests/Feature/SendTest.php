@@ -70,6 +70,23 @@ it('refuses an unsaved sender before anything is written', function () {
         ->and(DB::table('messages')->count())->toBe(0);
 });
 
+it('loads integer-keyed senders eagerly and filters them by morph', function () {
+    $users = [User::create(['name' => 'One']), User::create(['name' => 'Two'])];
+    Message::send(['message' => 'First'], $users[0]);
+    Message::send(['message' => 'Second'], $users[1]);
+    Message::send(['message' => 'Guest']);
+
+    $messages = Message::query()->with('sender')->orderBy('id')->get();
+
+    expect($messages[0]->sender->is($users[0]))->toBeTrue()
+        ->and($messages[1]->sender->is($users[1]))->toBeTrue()
+        ->and($messages[2]->sender)->toBeNull()
+        ->and(Message::query()
+            ->where('sender_type', $users[1]->getMorphClass())
+            ->where('sender_id', (string) $users[1]->getKey())
+            ->pluck('message')->all())->toBe(['Second']);
+});
+
 it('stores the attachment', function () {
     $file = Message::send(['message' => 'See attached'], null, $this->text('brief.txt'))->fresh()->file('attachment');
 

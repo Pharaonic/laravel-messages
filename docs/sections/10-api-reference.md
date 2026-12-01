@@ -15,6 +15,9 @@
 | `markAsUnread()` | Clears `read_at` on a saved message. | `bool` (`false` when unsaved) |
 | `Message::read()` | Scope: messages with a `read_at`. | `Builder` |
 | `Message::unread()` | Scope: messages without a `read_at`. | `Builder` |
+| `Message::withoutMessageEvents(callable $callback)` | Runs the callback without dispatching `MessageReceived` for the messages it sends; nests and survives a later commit. | the callback's result |
+
+`getTable()`, `getConnectionName()` and `fileables()` are public because Eloquent and Has Files call them; they are framework hooks, not API to call yourself.
 
 ### Columns
 
@@ -39,14 +42,16 @@
 
 | Class | Properties | Dispatched |
 | --- | --- | --- |
-| `Pharaonic\Laravel\Messages\Events\MessageReceived` | `$message` | By `send()`, once the message and its attachment are stored. |
+| `Pharaonic\Laravel\Messages\Events\MessageReceived` | `$message` | By `send()`, once per message, after the outermost transaction commits; not on rollback, with `events` off, or inside `withoutMessageEvents()`. |
 
 ### Configuration and publish tags
 
 | Key | Default |
 | --- | --- |
-| `pharaonic.messages.table` | `messages` |
 | `pharaonic.messages.connection` | `null` |
+| `pharaonic.messages.model` | `Pharaonic\Laravel\Messages\Models\Message` |
+| `pharaonic.messages.table` | `messages` |
+| `pharaonic.messages.events` | `true` |
 | `pharaonic.messages.attachment.disk` | `null` |
 | `pharaonic.messages.attachment.path` | `messages/attachments` |
 
@@ -54,7 +59,15 @@
 | --- | --- |
 | `messages-config`, `pharaonic-config` | `config/pharaonic/messages.php` |
 | `messages-migrations`, `pharaonic-migrations` | the migration, into `database/migrations` |
-| `laravel-messages`, `pharaonic` | both |
+| `messages-translations`, `pharaonic-translations` | the English and Arabic lines, into `lang/vendor/messages` |
+| `laravel-messages`, `pharaonic` | all three |
+
+### Translations
+
+| Key | English |
+| --- | --- |
+| `messages::messages.unsaved_sender` | The sender of a message must be a saved model. |
+| `messages::messages.invalid_model` | The messages model [:model] must be Pharaonic\Laravel\Messages\Models\Message or a subclass of it. |
 
 ### Deprecated
 

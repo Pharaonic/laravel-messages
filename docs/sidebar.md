@@ -8,7 +8,6 @@
   - [Attachments](#attachments)
   - [Read State](#read-state)
   - [Events](#events)
-  - [Upgrading from 1.x](#upgrading)
 - Advanced
   - [AI Ready](#ai-ready)
 - API Reference
@@ -18,3 +17,5 @@
   - [Troubleshooting](#troubleshooting)
 - Community
   - [Contributors](#contributors)
+- Upgrades
+  - [Upgrade Guide](#upgrade-guide)
