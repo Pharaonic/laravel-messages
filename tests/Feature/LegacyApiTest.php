@@ -49,6 +49,18 @@ it('reads the current request in the messageable blade condition', function () {
         ->and(Blade::check('messageable', 0))->toBeTrue();
 });
 
+it('follows a swapped request in the messageable blade condition', function () {
+    Carbon::setTestNow('2026-11-29 10:00:00');
+    Message::send(['message' => 'Hi', 'ip' => '10.0.0.1']);
+
+    // A long-running worker binds a new request for every one it serves.
+    $this->app->instance('request', contactRequest('10.0.0.1'));
+    expect(Blade::check('messageable', 10))->toBeFalse();
+
+    $this->app->instance('request', contactRequest('10.0.0.2'));
+    expect(Blade::check('messageable', 10))->toBeTrue();
+});
+
 it('still reads the IP and has_read attributes', function () {
     $message = Message::send(['message' => 'Hi', 'ip' => '10.0.0.1']);
 
