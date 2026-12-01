@@ -2,6 +2,29 @@
 
 All notable changes to this project are documented here.
 
+## 6.1.0 - Unreleased
+
+### Behavior Changes from 6.0.x
+
+- `MessageReceived` is dispatched after the outermost transaction of the message's connection commits. Called inside a transaction of your own, `send()` used to dispatch before that transaction committed, and dispatched even when it then rolled back.
+
+### Added
+
+- The `model` option: the package reads messages through `Message` or a subclass of it.
+- The `events` option and `Message::withoutMessageEvents()`, to store messages without `MessageReceived`.
+- English and Arabic translations of the package's messages, under the `messages` namespace, published with `messages-translations`.
+
+### Changed
+
+- The configuration file lists `connection`, `model`, `table`, `events`, then `attachment`. A published file keeps working: missing options use their defaults.
+- The package requires `illuminate/container`, `illuminate/events` and `illuminate/translation`, which it uses directly.
+- The documentation's upgrade guide moved to the end and covers moving between lines.
+
+### Fixed
+
+- A message sent inside a transaction that rolls back no longer dispatches `MessageReceived`.
+- The deprecated `@messageable` condition reads the current request, also in a long-running worker.
+
 ## 6.0.0 - 2026-11-29
 
 The first release of the per-Laravel-major lines. `6.x` supports Laravel 6 on PHP 8.0.
