@@ -1,8 +1,29 @@
-## Upgrading from 1.x
+## Upgrade Guide
+
+### From 11.0 to 11.1
+
+11.1.0 changes when `MessageReceived` is dispatched and adds options; the code you call does not change.
+
+- **Event timing:** `MessageReceived` now waits for the outermost transaction of the message's connection. When you send inside a transaction of your own, listeners run after your commit, and nothing is dispatched when it rolls back. Without a surrounding transaction nothing changes. Move listener code that relied on running inside your transaction into that transaction.
+- **New options:** `model` and `events`, see [Configuration](#configuration). A published `config/pharaonic/messages.php` keeps working without them: the defaults apply.
+- **Translations:** the `InvalidArgumentException` for an unsaved sender is translated (English and Arabic), and published with `--tag=messages-translations`.
+- A migration published by 11.0 keeps working.
+
+### Between Laravel lines
+
+Every Laravel major has its own line (`6.x` for Laravel 6 … `13.x` for Laravel 13) with the same package code. When you upgrade Laravel, require the line of the new major, for example on Laravel 13:
+
+```bash title="Terminal" no-line-numbers
+composer require pharaonic/laravel-messages:^13.0
+```
+
+No migration or code change is needed between lines.
+
+### From 1.x
 
 6.0.0 is the first release of the per-Laravel lines and changes the 1.x API. Plan the upgrade as a breaking one.
 
-### What changed
+#### What changed
 
 | 1.x | 6.x |
 | --- | --- |
@@ -14,7 +35,7 @@
 | `$message->attachment` | `$message->file('attachment')` |
 | `laravel/framework` and Has Files 2.x or 3.x | the `illuminate/*` components and Has Files 6.x |
 
-### 1. Convert the table
+#### 1. Convert the table
 
 The package migration keeps its 1.x file name, so Laravel does not run it again on a table 1.x created. Convert that table with a migration of your own before you deploy 6.x. On PostgreSQL and SQLite:
 
@@ -50,14 +71,14 @@ On MySQL 8, write the renames with backticks: ``rename column `IP` to `ip` ``. B
 
 A read message gets its last update time as `read_at`, the closest value 1.x kept.
 
-### 2. Update the imports
+#### 2. Update the imports
 
 ```php
 use Pharaonic\Laravel\Messages\Message;        // 1.x
 use Pharaonic\Laravel\Messages\Models\Message; // 6.x
 ```
 
-### 3. Validate, then send
+#### 3. Validate, then send
 
 1.x read the request itself and let its input override the signed-in user's name and email. 6.x stores only what you pass:
 
@@ -71,7 +92,7 @@ $data = $request->validate(['message' => ['required', 'string']]);
 Message::send($data + ['ip' => $request->ip()], $request->user(), $request->file('attachment'));
 ```
 
-### 4. Read state and attachments
+#### 4. Read state and attachments
 
 Move queries on `has_read` to the scopes, and `$message->attachment` to the Has Files handler:
 
@@ -87,7 +108,7 @@ $message->file('attachment')->url;        // 6.x
 Has Files 6 is a redesign with no upgrade path from 3.x, so attachments stored by 1.x are not read by 6.x. Keep the old files table and storage if you still need them.
 :::
 
-### Deprecated
+#### Deprecated
 
 These still work in 6.x and will be removed in a later breaking line:
 

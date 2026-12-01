@@ -6,10 +6,10 @@
   <img src="https://img.shields.io/static/v1?label=License&message=MIT&color=brightgreen&style=flat-square" alt="License">
   <img src="https://github.com/Pharaonic/laravel-messages/actions/workflows/build.yml/badge.svg?branch=11.x" alt="Build">
   <br>
-  <a href="https://pharaonic.dev/packages/laravel/messages#ai-ready" target="_blank"><img src="https://img.shields.io/static/v1?label=AI%20Ready&message=Laravel%20Boost&color=8B5CF6&style=flat-square" alt="AI Ready: Laravel Boost"></a>
   <a href="https://packagist.org/packages/Pharaonic/laravel-messages" target="_blank"><img src="https://img.shields.io/static/v1?label=Packagist&message=pharaonic/laravel-messages&color=blue&logo=packagist&logoColor=white" alt="Source"></a>
   <a href="https://packagist.org/packages/pharaonic/laravel-messages" target="_blank"><img src="https://poser.pugx.org/pharaonic/laravel-messages/v" alt="Packagist Version"></a>
   <a href="https://packagist.org/packages/pharaonic/laravel-messages" target="_blank"><img src="https://poser.pugx.org/pharaonic/laravel-messages/downloads" alt="Packagist Downloads"></a>
+  <a href="https://pharaonic.dev/packages/laravel/messages#ai-ready" target="_blank"><img src="https://img.shields.io/static/v1?label=AI%20Ready&message=Laravel%20Boost&color=8B5CF6&style=flat-square" alt="AI Ready: Laravel Boost"></a>
 </p>
 
 <h3 align="center">Contact-us messages for Laravel: from guests or signed-in users, with an attachment, read state and a received event.</h3>

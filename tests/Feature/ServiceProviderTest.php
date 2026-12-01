@@ -11,9 +11,10 @@ it('registers the service provider', function () {
 });
 
 it('merges the default configuration', function () {
-    expect(config('pharaonic.messages.table'))->toBe('messages')
-        ->and(config('pharaonic.messages.connection'))->toBeNull()
-        ->and(config('pharaonic.messages.attachment'))->toBe(['disk' => null, 'path' => 'messages/attachments']);
+    expect(config('pharaonic.messages'))->toBe([
+        'connection' => null, 'model' => \Pharaonic\Laravel\Messages\Models\Message::class, 'table' => 'messages', 'events' => true,
+        'attachment' => ['disk' => null, 'path' => 'messages/attachments'],
+    ]);
 });
 
 it('publishes the configuration under its four tags', function (string $tag) {

@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Pharaonic\Laravel\Messages\Support\Config;
+use Pharaonic\Laravel\Messages\Services\Settings;
 
 /**
  * Released in 1.0.0; the file name and class never change. From 6.0.0 it
@@ -13,10 +15,7 @@ use Pharaonic\Laravel\Messages\Support\Config;
  */
 class CreateMessagesTable extends Migration
 {
-    /**
-     * @return void
-     */
-    public function up()
+    public function up(): void
     {
         Schema::connection($this->getConnection())->create($this->table(), function (Blueprint $table) {
             $table->bigIncrements('id');
@@ -40,24 +39,18 @@ class CreateMessagesTable extends Migration
         });
     }
 
-    /**
-     * @return void
-     */
-    public function down()
+    public function down(): void
     {
         Schema::connection($this->getConnection())->dropIfExists($this->table());
     }
 
-    /**
-     * @return string|null
-     */
-    public function getConnection()
+    public function getConnection(): ?string
     {
-        return Config::connection();
+        return Settings::connection();
     }
 
     private function table(): string
     {
-        return Config::table();
+        return Settings::table();
     }
 }
