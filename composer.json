@@ -27,9 +27,12 @@
     },
     "require": {
         "php": ">=8.0 <8.2",
+        "illuminate/container": "^8.75",
         "illuminate/database": "^8.75",
+        "illuminate/events": "^8.75",
         "illuminate/http": "^8.75",
         "illuminate/support": "^8.75",
+        "illuminate/translation": "^8.75",
         "illuminate/view": "^8.75",
         "pharaonic/laravel-has-files": "^8.0"
     },

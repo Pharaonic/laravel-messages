@@ -10,7 +10,7 @@ $message->sender_type; // "App\Models\User"
 $message->sender_id;   // 42
 ```
 
-`sender()` is a polymorphic `morphTo` relation, so the sender can be a user, a customer, a vendor, or any other model. `sender_id` is a string column, so integer, UUID and ULID keys all fit.
+`sender()` is a polymorphic `morphTo` relation, so the sender can be a user, a customer, a vendor, or any other model. `sender_id` is a string column (255 characters, the table's default collation), so integer, UUID and ULID keys all fit. An integer key is stored as its decimal string (`42` as `"42"`), and Eloquent reads `sender` back by the sender's own key. To filter by sender yourself, compare with the key as a string: `Message::where('sender_type', $user->getMorphClass())->where('sender_id', (string) $user->getKey())`.
 
 ### Filled from the sender
 
@@ -52,3 +52,16 @@ $message = Message::send(['name' => 'Guest', 'email' => 'guest@example.com', 'me
 
 $message->sender; // null
 ```
+
+### When the sender is deleted
+
+Messages are the record of what people wrote to you, so they outlive their sender. Deleting the sender keeps its messages with the name, email and mobile they were sent with; `sender` then returns `null`, while `sender_type` and `sender_id` still say who it was. Delete the messages yourself when your retention policy requires it:
+
+```php
+Message::where('sender_type', $user->getMorphClass())
+    ->where('sender_id', (string) $user->getKey())
+    ->get()
+    ->each->delete();
+```
+
+Deleting a message also removes its attachment.

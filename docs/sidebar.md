@@ -8,7 +8,6 @@
   - [Attachments](#attachments)
   - [Read State](#read-state)
   - [Events](#events)
-  - [Upgrading from 1.x](#upgrading)
 - API Reference
   - [API Reference](#api-reference)
 - Examples
@@ -16,3 +15,5 @@
   - [Troubleshooting](#troubleshooting)
 - Community
   - [Contributors](#contributors)
+- Upgrades
+  - [Upgrade Guide](#upgrade-guide)

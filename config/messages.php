@@ -6,22 +6,59 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Table and connection
+    | Connection
     |--------------------------------------------------------------------------
     |
-    | The table that stores every message. The package migration creates it
-    | with this name on this connection, and the Message model reads and
-    | writes it there. `null` uses the application's default connection.
-    | Changing either after the migration ran does not move the table.
+    | The database connection of the messages table. `null` uses the
+    | application's default connection. The package migration creates the
+    | table there, and the Message model reads and writes it there.
     |
     | Messages with an attachment must share their connection with Laravel
     | Has Files (`pharaonic.files.connection`).
     |
     */
 
+    'connection' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Model
+    |--------------------------------------------------------------------------
+    |
+    | The model the package reads messages through: the package Message model
+    | or a subclass of it. Store messages with `YourMessage::send()`. A
+    | subclass that sets $table or $connection uses them instead of the
+    | options here.
+    |
+    */
+
+    'model' => \Pharaonic\Laravel\Messages\Models\Message::class,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Table
+    |--------------------------------------------------------------------------
+    |
+    | The table that stores every message. The migration creates it with this
+    | name. Changing the table or the connection after the migration ran does
+    | not move the table.
+    |
+    */
+
     'table' => 'messages',
 
-    'connection' => null,
+    /*
+    |--------------------------------------------------------------------------
+    | Events
+    |--------------------------------------------------------------------------
+    |
+    | Dispatch MessageReceived after a message is stored and its outermost
+    | transaction committed. Turn it off to send messages without the event;
+    | Message::withoutMessageEvents() turns it off for one callback.
+    |
+    */
+
+    'events' => true,
 
     /*
     |--------------------------------------------------------------------------
