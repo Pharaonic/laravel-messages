@@ -27,9 +27,12 @@
     },
     "require": {
         "php": ">=8.0 <8.3",
+        "illuminate/container": "^9.33",
         "illuminate/database": "^9.33",
+        "illuminate/events": "^9.33",
         "illuminate/http": "^9.33",
         "illuminate/support": "^9.33",
+        "illuminate/translation": "^9.33",
         "illuminate/view": "^9.33",
         "pharaonic/laravel-has-files": "^9.0"
     },
@@ -37,7 +40,7 @@
         "laravel/pint": "^1.5",
         "orchestra/testbench": "^7.0",
         "pestphp/pest": "^1.23",
-        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan": "^2.1.1",
         "phpunit/phpunit": "^9.6.33"
     },
     "autoload": {

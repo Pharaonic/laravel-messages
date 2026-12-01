@@ -36,10 +36,16 @@ Publish the configuration file to `config/pharaonic/messages.php` when you need 
 php artisan vendor:publish --tag=messages-config
 ```
 
-The `pharaonic` and `laravel-messages` tags publish both the configuration and the migration.
+Publish the translations to `lang/vendor/messages` to change the package's messages (English and Arabic ship with it):
+
+```bash title="Terminal" no-line-numbers
+php artisan vendor:publish --tag=messages-translations
+```
+
+The `pharaonic` and `laravel-messages` tags publish the configuration, the migration and the translations.
 
 :::warning Upgrading from 1.x?
-6.0.0 renames columns and changes `send()`. Read [Upgrading from 1.x](#upgrading) before you install it in an existing application.
+6.0.0 renames columns and changes `send()`. Read [From 1.x in the Upgrade Guide](#upgrade-guide) before you install it in an existing application.
 :::
 
 :::success Installation Complete
