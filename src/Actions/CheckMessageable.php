@@ -7,7 +7,7 @@ namespace Pharaonic\Laravel\Messages\Actions;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Pharaonic\Laravel\Messages\Models\Message;
+use Pharaonic\Laravel\Messages\Services\Settings;
 
 /**
  * Whether an IP sent no message in the last minutes. Backs the deprecated
@@ -19,7 +19,7 @@ final class CheckMessageable
 {
     public function handle(?string $ip, int $minutes): bool
     {
-        $latest = Message::query()->where('ip', $ip)->latest()->first();
+        $latest = Settings::model()::query()->where('ip', $ip)->latest()->first();
 
         if (! $latest instanceof Model) {
             return true;
