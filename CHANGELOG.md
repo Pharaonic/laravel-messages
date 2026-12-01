@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## 8.1.0 - Unreleased
+## 8.1.0 - 2026-12-01
 
 ### Behavior Changes from 8.0.x
 
