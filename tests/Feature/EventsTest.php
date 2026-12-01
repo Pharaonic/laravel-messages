@@ -10,6 +10,7 @@ use Pharaonic\Laravel\Messages\Events\MessageReceived;
 use Pharaonic\Laravel\Messages\Models\Message;
 use Pharaonic\Laravel\Messages\Services\AfterCommit;
 use Pharaonic\Laravel\Messages\Tests\TestCase;
+use RuntimeException;
 
 /**
  * MessageReceived waits for the outermost commit, never fires for rolled-back
@@ -98,5 +99,86 @@ class EventsTest extends TestCase
         });
 
         $this->assertSame([['message' => 'Committed', 'level' => 0]], $this->received);
+    }
+
+    public function test_the_configuration_turns_the_event_off(): void
+    {
+        config()->set('pharaonic.messages.events', false);
+
+        Message::send(['message' => 'Hi']);
+
+        $this->assertSame([], $this->received);
+        $this->assertSame(1, DB::table('messages')->count());
+    }
+
+    public function test_without_message_events_suppresses_and_returns_the_callback_result(): void
+    {
+        $message = Message::withoutMessageEvents(fn () => Message::send(['message' => 'Quiet']));
+
+        Message::send(['message' => 'Loud']);
+
+        $this->assertInstanceOf(Message::class, $message);
+        $this->assertTrue($message->exists);
+        $this->assertSame([['message' => 'Loud', 'level' => 0]], $this->received);
+    }
+
+    public function test_nested_scopes_restore_the_outer_scope(): void
+    {
+        Message::withoutMessageEvents(function (): void {
+            Message::withoutMessageEvents(fn () => Message::send(['message' => 'Inner']));
+            Message::send(['message' => 'Outer']);
+        });
+
+        $this->assertSame([], $this->received);
+    }
+
+    public function test_the_scope_is_restored_when_the_callback_throws(): void
+    {
+        try {
+            Message::withoutMessageEvents(function (): void {
+                throw new RuntimeException('Boom');
+            });
+            $this->fail('The exception was swallowed.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Boom', $exception->getMessage());
+        }
+
+        Message::send(['message' => 'After']);
+
+        $this->assertSame([['message' => 'After', 'level' => 0]], $this->received);
+    }
+
+    public function test_a_commit_after_the_scope_ended_stays_suppressed(): void
+    {
+        DB::beginTransaction();
+        Message::withoutMessageEvents(fn () => Message::send(['message' => 'Quiet']));
+        Message::send(['message' => 'Loud']);
+        DB::commit();
+
+        $this->assertSame([['message' => 'Loud', 'level' => 0]], $this->received);
+        $this->assertSame(2, DB::table('messages')->count());
+    }
+
+    public function test_the_scope_keeps_eloquent_events_so_the_attachment_is_stored(): void
+    {
+        $message = Message::withoutMessageEvents(fn () => Message::send(['message' => 'Quiet'], null, $this->text()));
+
+        $this->assertTrue($message->fresh()->file('attachment')->exists());
+        $this->assertSame([], $this->received);
+    }
+
+    public function test_consecutive_operations_in_one_worker_are_isolated(): void
+    {
+        foreach (range(1, 3) as $round) {
+            DB::beginTransaction();
+            Message::withoutMessageEvents(fn () => Message::send(['message' => "Quiet {$round}"]));
+            Message::send(['message' => "Rolled back {$round}"]);
+            DB::rollBack();
+
+            Message::send(['message' => "Sent {$round}"]);
+        }
+
+        $this->assertSame(['Sent 1', 'Sent 2', 'Sent 3'], array_column($this->received, 'message'));
+        $this->assertFalse(AfterCommit::instance()->isPending('testing'));
     }
 }

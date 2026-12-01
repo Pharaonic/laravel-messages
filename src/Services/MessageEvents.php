@@ -10,15 +10,19 @@ use Pharaonic\Laravel\Messages\Events\MessageReceived;
 use Pharaonic\Laravel\Messages\Models\Message;
 
 /**
- * Dispatches MessageReceived after the outermost commit of the message's
- * connection, and never when that transaction rolls back.
+ * Dispatches the package events: only when `pharaonic.messages.events` is on,
+ * outside Message::withoutMessageEvents(), and after the outermost commit of
+ * the message's connection.
  *
- * Bound as a singleton.
+ * Bound as a singleton. The suppression depth is restored by a finally block,
+ * so it never outlives the callback that raised it, even when it throws.
  *
  * @internal
  */
 final class MessageEvents
 {
+    private int $suppressed = 0;
+
     /**
      * The container key of the singleton. A string key resolves to mixed on
      * every Laravel line, so the same narrowing passes PHPStan on all of them.
@@ -38,6 +42,34 @@ final class MessageEvents
         assert($instance instanceof self);
 
         return $instance;
+    }
+
+    /**
+     * Run the callback without dispatching the package events for the messages it sends.
+     *
+     * @template TResult
+     *
+     * @param  callable(): TResult  $callback
+     * @return TResult
+     */
+    public function without(callable $callback): mixed
+    {
+        $this->suppressed++;
+
+        try {
+            return $callback();
+        } finally {
+            $this->suppressed--;
+        }
+    }
+
+    /**
+     * Whether a message sent now dispatches MessageReceived. Decided when the
+     * message is sent, so a commit after the scope ended keeps the decision.
+     */
+    public function enabled(): bool
+    {
+        return $this->suppressed === 0 && Settings::events();
     }
 
     public function received(Message $message): void
