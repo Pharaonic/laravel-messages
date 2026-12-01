@@ -26,7 +26,7 @@ Mark messages read or unread and list either kind; a read message keeps its firs
 Laravel Boost guideline and skill included, so php artisan boost:install teaches your coding agent the package.
 
 ### Your Table, Your Connection {icon="database"}
-Choose the table and the database connection the messages live on.
+Choose the connection and table the messages live on, and your own `Message` subclass.
 :::
 
 :::success AI Ready
