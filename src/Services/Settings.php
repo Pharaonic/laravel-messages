@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pharaonic\Laravel\Messages\Services;
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Reads the package settings under `pharaonic.messages`.
@@ -39,6 +40,18 @@ final class Settings
     public static function attachmentPath(): string
     {
         return self::string('pharaonic.messages.attachment.path') ?? 'messages/attachments';
+    }
+
+    /**
+     * A package message in the current locale.
+     *
+     * @param  array<string, string>  $replace
+     */
+    public static function translate(string $key, array $replace = []): string
+    {
+        $line = Lang::get('messages::messages.'.$key, $replace);
+
+        return is_string($line) ? $line : $key;
     }
 
     private static function string(string $key): ?string
