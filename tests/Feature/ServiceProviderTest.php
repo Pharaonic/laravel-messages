@@ -18,9 +18,10 @@ class ServiceProviderTest extends TestCase
 
     public function test_it_merges_the_default_configuration(): void
     {
-        $this->assertSame('messages', config('pharaonic.messages.table'));
-        $this->assertNull(config('pharaonic.messages.connection'));
-        $this->assertSame(['disk' => null, 'path' => 'messages/attachments'], config('pharaonic.messages.attachment'));
+        $this->assertSame(
+            ['connection' => null, 'model' => \Pharaonic\Laravel\Messages\Models\Message::class, 'table' => 'messages', 'events' => true, 'attachment' => ['disk' => null, 'path' => 'messages/attachments']],
+            config('pharaonic.messages')
+        );
     }
 
     public function test_it_publishes_the_configuration_under_its_four_tags(): void
