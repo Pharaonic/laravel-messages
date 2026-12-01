@@ -6,7 +6,7 @@ Each contact form message has one optional `attachment`, declared through [Larav
 $message = Message::send(['message' => 'See attached'], null, $request->file('attachment'));
 ```
 
-The message and its attachment are saved in one database transaction.
+The message and its attachment are saved in one database transaction. When it rolls back, because a write failed or because your own surrounding transaction rolled back, the message, its attachment rows and the stored file are all removed.
 
 ### Validate the file
 
