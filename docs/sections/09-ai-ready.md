@@ -10,7 +10,13 @@ With Laravel Boost in your application, run:
 php artisan boost:install
 ```
 
-Boost finds the package's guideline and skill in `vendor/` and adds them for the agents you choose. After updating the package, refresh them with:
+Boost lists the packages in `vendor/` that ship Boost resources: select `pharaonic/laravel-messages`, and Boost adds its guideline (and skill, where your Boost release supports package skills) for the agents you choose. With `--no-interaction`, Boost installs only the packages already listed in `boost.json` (`"packages"` with Boost 2, `"guidelines"` with Boost 1).
+
+| Your application | Boost release | Installed from this package |
+| --- | --- | --- |
+| Laravel 10 | Boost 1.x (1.8.13 checked) | Guideline only: Boost 1 has no package skills |
+
+After updating the package, refresh them with:
 
 ```bash title="Terminal" no-line-numbers
 php artisan boost:update

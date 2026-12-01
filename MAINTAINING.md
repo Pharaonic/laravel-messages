@@ -16,27 +16,33 @@ From `10.x` the package ships Laravel Boost resources (`resources/boost/`: the g
 
 ## Core library
 
-None. Attachments belong to `pharaonic/laravel-has-files`, required at the same line.
+None. Attachments belong to `pharaonic/laravel-has-files`, required at the same line. The package requires the `illuminate/*` components it uses: container, database, events, http, support, translation and view.
 
 ## Public API invariants
 
 Configuration keys (`pharaonic.messages.*`), publish tags, and registered Blade, Artisan, macro, and validation names are public API.
 
-- Configuration: `pharaonic.messages.table` (default `messages`), `pharaonic.messages.connection` (default `null`, the application's default connection), `pharaonic.messages.attachment.disk` (default `null`, the Uploader's disk) and `pharaonic.messages.attachment.path` (default `messages/attachments`). Messages with an attachment must share their connection with Has Files (`pharaonic.files.connection`), which refuses another one.
-- Publish tags: `pharaonic`, `laravel-messages`, `pharaonic-config`, `messages-config`, `pharaonic-migrations`, and `messages-migrations`.
-- `Models\Message`: `send()`, `sender()`, `isRead()`, `isUnread()`, `markAsRead()`, `markAsUnread()`, `scopeRead()`, `scopeUnread()`, the `attachment` fileable, the `$fillable` list (`name`, `email`, `mobile_code`, `mobile_number`, `subject`, `message`, `ip`, `attachment`; never the sender columns or `read_at`, so attributes cannot forge a sender or a read state), and the columns `name`, `email`, `mobile_code`, `mobile_number`, `subject`, `message`, `ip`, `read_at`, `sender_type`, `sender_id`.
-- `send()` fills `name`, `email`, `mobile_code` and `mobile_number` from the sender only when the attributes leave them out or null; it throws `InvalidArgumentException` for an unsaved sender before writing anything, saves in a transaction, then dispatches `MessageReceived` once.
+- Configuration, in this order: `pharaonic.messages.connection` (default `null`, the application's default connection), `pharaonic.messages.model` (default `Models\Message`; a subclass is accepted, anything else throws `InvalidArgumentException`), `pharaonic.messages.table` (default `messages`), `pharaonic.messages.events` (default `true`), `pharaonic.messages.attachment.disk` (default `null`, the Uploader's disk) and `pharaonic.messages.attachment.path` (default `messages/attachments`). Messages with an attachment must share their connection with Has Files (`pharaonic.files.connection`), which refuses another one.
+- Publish tags: `pharaonic`, `laravel-messages`, `pharaonic-config`, `messages-config`, `pharaonic-migrations`, `messages-migrations`, `pharaonic-translations` and `messages-translations`.
+- Translations: namespace `messages`, keys `messages.unsaved_sender` and `messages.invalid_model`, in English and Arabic under `resources/lang`.
+- `Models\Message`: `send()`, `sender()`, `isRead()`, `isUnread()`, `markAsRead()`, `markAsUnread()`, `scopeRead()`, `scopeUnread()`, `withoutMessageEvents()`, the `attachment` fileable, the `$fillable` list (`name`, `email`, `mobile_code`, `mobile_number`, `subject`, `message`, `ip`, `attachment`; never the sender columns or `read_at`, so attributes cannot forge a sender or a read state), and the columns `name`, `email`, `mobile_code`, `mobile_number`, `subject`, `message`, `ip`, `read_at`, `sender_type`, `sender_id`.
+- `send()` fills `name`, `email`, `mobile_code` and `mobile_number` from the sender only when the attributes leave them out or null; it throws `InvalidArgumentException` for an unsaved sender before writing anything, saves in a transaction, then dispatches `MessageReceived` once, after the outermost transaction of the message's connection commits (from 10.1.0; never on rollback). Whether it dispatches is decided when `send()` runs: `events` off or inside `withoutMessageEvents()` means no event, even when the commit comes later.
+- `withoutMessageEvents()` is not named `withoutEvents()` because Eloquent's static `Model::withoutEvents()` mutes model events, which Has Files needs to store the attachment.
 - `markAsRead()` and `markAsUnread()` return false for an unsaved message and write only when the state changes; a read message keeps its first read time.
 - `Events\MessageReceived` with public `$message`.
 - Deprecated since 6.0.0, kept and tested until an approved breaking line: `messageable()`, the `@messageable` Blade condition, and the `IP` and `has_read` accessors.
 
 ## Package-specific constraints
 
-- The logic lives in `Actions\SendMessage`, `Actions\MarkMessage` and `Actions\CheckMessageable` (one `handle()` each, as in Has Files and the Uploader), and the settings are read through `Support\Config`. All of them are `@internal`; the model methods are the public API.
+- The logic lives in `Actions\SendMessage`, `Actions\MarkMessage` and `Actions\CheckMessageable` (one `handle()` each, as in Has Files and the Uploader). `Services\Settings` reads the settings and translations, `Services\AfterCommit` (a singleton fed the transaction events, needed because Laravel's after-commit support starts at 8.19) holds callbacks until the outermost commit, and `Services\MessageEvents` (a singleton) owns the suppression depth, restored in `finally`. All of them are `@internal`; the model methods are the public API.
+- 10.0 kept the settings reader in `Support\Config`, which the published migration imports. The service provider aliases `Services\Settings` under that name (`class_alias`) so a migration published by 10.0 can still run `down()`. Keep the alias until an approved breaking line.
+- Message keeps `getTable()`, `getConnectionName()` and `sender()` without native return types: adding them to a public non-final model would break subclasses that override them.
 
 - The package has one migration, `2021_02_01_000018_create_messages_table.php`, whose file name and class `CreateMessagesTable` never change; the class stays named while `6.x`–`8.x` exist. From 6.0.0 its content creates `ip` and `read_at` on the configured table and connection (owner decision, 2026-11-29: no conversion migration). A table created by 1.x keeps `IP` and `has_read` until the application converts it, as the 6.0.0 changelog shows.
+- `sender_id` stays one string column for every key type (no `key_type` option): a released column type is not rewritten, and the docs state its length, collation and integer-to-string storage. A `key_type` option would need an explicit migration for deployed tables.
+- Messages outlive their sender (no `cleanup_on_*` options): they record what people wrote, the package puts no trait on sender models to observe, and the docs show how to delete them. Deleting a message detaches its attachment through Has Files.
 - PHP method names ignore case, so the deprecated `getIPAttribute()` also serves `ip`; it returns the raw value and never triggers a notice.
-- The test suite runs on SQLite by default. `MESSAGES_DB=mysql|mariadb|pgsql` with `MESSAGES_DB_HOST`, `_PORT`, `_DATABASE`, `_USERNAME` and `_PASSWORD` runs it on a server, migrating afresh per test.
+- The test suite runs on SQLite by default. `MESSAGES_DB=mysql|mariadb|pgsql` with `MESSAGES_DB_HOST`, `_PORT`, `_DATABASE`, `_USERNAME` and `_PASSWORD` runs it on a server, migrating afresh per test. CI runs it on MySQL 8.4, MariaDB 11 and PostgreSQL 16 in the gated `databases` stage of `build.yml`, a package addition to the template.
 
 ## Branch notes
 
