@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here.
 
+## 12.1.0 - Unreleased
+
+### Behavior Changes from 12.0.x
+
+- `MessageReceived` is dispatched after the outermost transaction of the message's connection commits. Called inside a transaction of your own, `send()` used to dispatch before that transaction committed, and dispatched even when it then rolled back.
+
+### Added
+
+- The `model` option: the package reads messages through `Message` or a subclass of it.
+- The `events` option and `Message::withoutMessageEvents()`, to store messages without `MessageReceived`.
+- English and Arabic translations of the package's messages, under the `messages` namespace, published with `messages-translations`.
+
+### Changed
+
+- The configuration file lists `connection`, `model`, `table`, `events`, then `attachment`. A published file keeps working: missing options use their defaults.
+- The package requires `illuminate/container`, `illuminate/events` and `illuminate/translation`, which it uses directly.
+- The documentation's upgrade guide moved to the end and covers moving between lines.
+- The Laravel Boost guideline and skill cover the event timing, `withoutMessageEvents()` and the new options. The AI Ready docs say which Boost releases install the guideline and the skill (checked with Boost 1.8.13 on Laravel 10 and Boost 2.10.4 on Laravel 11, 12 and 13), and the README's AI Ready badge comes after the Packagist badges.
+
+### Fixed
+
+- A message sent inside a transaction that rolls back no longer dispatches `MessageReceived`.
+- The deprecated `@messageable` condition reads the current request, also in a long-running worker.
+
 ## 12.0.0 - 2026-11-29
 
 `12.x` supports Laravel 12 on PHP 8.2, 8.3, 8.4 and 8.5.
