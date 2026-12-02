@@ -101,6 +101,31 @@ class EventsTest extends TestCase
         $this->assertSame([['message' => 'Committed', 'level' => 0]], $this->received);
     }
 
+    public function test_a_cancelled_save_dispatches_nothing_and_returns_the_unsaved_message(): void
+    {
+        Message::creating(fn (): bool => false);
+
+        $message = Message::send(['message' => 'Cancelled'], null, $this->text());
+
+        $this->assertFalse($message->exists);
+        $this->assertSame(0, DB::table('messages')->count());
+        $this->assertSame(0, DB::table('files')->count());
+        $this->assertSame([], $this->received);
+    }
+
+    public function test_a_cancelled_save_inside_a_caller_transaction_dispatches_nothing_at_commit(): void
+    {
+        Message::saving(fn (Message $message): bool => $message->message !== 'Cancelled');
+
+        DB::transaction(function (): void {
+            Message::send(['message' => 'Cancelled']);
+            Message::send(['message' => 'Kept']);
+        });
+
+        $this->assertSame([['message' => 'Kept', 'level' => 0]], $this->received);
+        $this->assertFalse(AfterCommit::instance()->isPending('testing'));
+    }
+
     public function test_the_configuration_turns_the_event_off(): void
     {
         config()->set('pharaonic.messages.events', false);
@@ -113,7 +138,7 @@ class EventsTest extends TestCase
 
     public function test_without_message_events_suppresses_and_returns_the_callback_result(): void
     {
-        $message = Message::withoutMessageEvents(fn () => Message::send(['message' => 'Quiet']));
+        $message = Message::withoutMessageEvents(fn (): Message => Message::send(['message' => 'Quiet']));
 
         Message::send(['message' => 'Loud']);
 
@@ -125,7 +150,7 @@ class EventsTest extends TestCase
     public function test_nested_scopes_restore_the_outer_scope(): void
     {
         Message::withoutMessageEvents(function (): void {
-            Message::withoutMessageEvents(fn () => Message::send(['message' => 'Inner']));
+            Message::withoutMessageEvents(fn (): Message => Message::send(['message' => 'Inner']));
             Message::send(['message' => 'Outer']);
         });
 
@@ -151,7 +176,7 @@ class EventsTest extends TestCase
     public function test_a_commit_after_the_scope_ended_stays_suppressed(): void
     {
         DB::beginTransaction();
-        Message::withoutMessageEvents(fn () => Message::send(['message' => 'Quiet']));
+        Message::withoutMessageEvents(fn (): Message => Message::send(['message' => 'Quiet']));
         Message::send(['message' => 'Loud']);
         DB::commit();
 
@@ -161,7 +186,7 @@ class EventsTest extends TestCase
 
     public function test_the_scope_keeps_eloquent_events_so_the_attachment_is_stored(): void
     {
-        $message = Message::withoutMessageEvents(fn () => Message::send(['message' => 'Quiet'], null, $this->text()));
+        $message = Message::withoutMessageEvents(fn (): Message => Message::send(['message' => 'Quiet'], null, $this->text()));
 
         $this->assertTrue($message->fresh()->file('attachment')->exists());
         $this->assertSame([], $this->received);
@@ -171,7 +196,7 @@ class EventsTest extends TestCase
     {
         foreach (range(1, 3) as $round) {
             DB::beginTransaction();
-            Message::withoutMessageEvents(fn () => Message::send(['message' => "Quiet {$round}"]));
+            Message::withoutMessageEvents(fn (): Message => Message::send(['message' => "Quiet {$round}"]));
             Message::send(['message' => "Rolled back {$round}"]);
             DB::rollBack();
 
