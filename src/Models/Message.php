@@ -103,7 +103,9 @@ class Message extends Model implements HasFilesContract
      * The sender's name, email, mobile_code and mobile_number fill the
      * ones the attributes leave out or set to null. MessageReceived is
      * dispatched once the message and its attachment are stored and the
-     * outermost transaction committed.
+     * outermost transaction committed. When a model listener cancels the
+     * save, nothing is stored or dispatched and the unsaved message is
+     * returned (`exists` is false).
      *
      * @param  array<string, mixed>  $attributes
      *
