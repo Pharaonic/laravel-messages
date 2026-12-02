@@ -16,7 +16,7 @@ use Pharaonic\Laravel\Messages\Tests\TestCase;
  */
 class DocumentedExampleTest extends TestCase
 {
-    protected function getEnvironmentSetUp($app)
+    protected function getEnvironmentSetUp($app): void
     {
         parent::getEnvironmentSetUp($app);
 

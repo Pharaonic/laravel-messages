@@ -17,7 +17,7 @@ class CreateMessagesTable extends Migration
 {
     public function up(): void
     {
-        Schema::connection($this->getConnection())->create($this->table(), function (Blueprint $table) {
+        Schema::connection($this->getConnection())->create($this->table(), function (Blueprint $table): void {
             $table->bigIncrements('id');
 
             $table->string('name')->nullable();
