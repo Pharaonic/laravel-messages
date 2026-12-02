@@ -36,7 +36,15 @@ class NotifySupportTeam
 }
 ```
 
-`send()` refuses an unsaved sender before it writes anything, and a failed write throws, so the event is never dispatched for a message that was not stored.
+`send()` refuses an unsaved sender before it writes anything, and a failed write throws, so the event is never dispatched for a message that was not stored. When one of your model listeners cancels the save by returning `false` (from `creating` or `saving`), `send()` stores nothing, dispatches nothing and returns the unsaved message:
+
+```php
+$message = Message::send($data, $user);
+
+if (! $message->exists) {
+    // a listener refused the message
+}
+```
 
 ### Inside your transactions
 

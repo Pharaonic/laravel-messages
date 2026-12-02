@@ -10,7 +10,7 @@ $message->sender_type; // "App\User"
 $message->sender_id;   // 42
 ```
 
-`sender()` is a polymorphic `morphTo` relation, so the sender can be a user, a customer, a vendor, or any other model. `sender_id` is a string column (255 characters, the table's default collation), so integer, UUID and ULID keys all fit. An integer key is stored as its decimal string (`42` as `"42"`), and Eloquent reads `sender` back by the sender's own key. To filter by sender yourself, compare with the key as a string: `Message::where('sender_type', $user->getMorphClass())->where('sender_id', (string) $user->getKey())`.
+`sender()` is a polymorphic `morphTo` relation, so the sender can be a user, a customer, a vendor, or any other model. `sender_id` is a string column (255 characters, the table's default collation), so integer, UUID, ULID and string keys all fit. An integer key is stored as its decimal string (`42` as `"42"`), and Eloquent reads `sender` back by the sender's own key. To filter by sender yourself, compare with the key as a string: `Message::where('sender_type', $user->getMorphClass())->where('sender_id', (string) $user->getKey())`. The two columns share an index, so this query does not scan the table.
 
 ### Filled from the sender
 
