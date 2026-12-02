@@ -144,7 +144,7 @@ class SendTest extends TestCase
         $message = Message::send(['message' => 'Hi'], null, $this->text());
 
         Event::assertDispatchedTimes(MessageReceived::class, 1);
-        Event::assertDispatched(MessageReceived::class, function (MessageReceived $event) use ($message) {
+        Event::assertDispatched(MessageReceived::class, function (MessageReceived $event) use ($message): bool {
             return $event->message->is($message) && $event->message->exists && $event->message->file('attachment')->exists();
         });
     }
