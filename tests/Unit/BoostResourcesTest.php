@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 const BOOST_ROOT = __DIR__.'/../../resources/boost';
 
-it('ships a guideline that names the package and the skill', function () {
+it('ships a guideline that names the package and the skill', function (): void {
     $guideline = (string) file_get_contents(BOOST_ROOT.'/guidelines/core.blade.php');
 
     expect($guideline)->toContain('pharaonic/laravel-messages')
@@ -12,7 +12,7 @@ it('ships a guideline that names the package and the skill', function () {
         ->and(substr_count($guideline, '@verbatim'))->toBe(substr_count($guideline, '@endverbatim'));
 });
 
-it('ships skills whose frontmatter matches their folder', function () {
+it('ships skills whose frontmatter matches their folder', function (): void {
     $skills = glob(BOOST_ROOT.'/skills/*/SKILL.md') ?: [];
     expect($skills)->not->toBe([]);
 

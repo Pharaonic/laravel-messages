@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Pharaonic\Laravel\Messages\Models\Message;
 
-afterEach(function () {
+afterEach(function (): void {
     Carbon::setTestNow();
 });
 
@@ -21,7 +21,7 @@ function contactRequest(string $ip = '10.1.2.3'): Request
     return Request::create('/contact', 'POST', ['message' => 'Hi'], [], [], ['REMOTE_ADDR' => $ip]);
 }
 
-it('checks the last message of the IP with messageable', function () {
+it('checks the last message of the IP with messageable', function (): void {
     Carbon::setTestNow('2026-11-29 10:00:00');
     $request = contactRequest();
 
@@ -38,7 +38,7 @@ it('checks the last message of the IP with messageable', function () {
     expect(Message::messageable($request, 10))->toBeTrue();
 });
 
-it('reads the current request in the messageable blade condition', function () {
+it('reads the current request in the messageable blade condition', function (): void {
     Carbon::setTestNow('2026-11-29 10:00:00');
     $request = contactRequest();
     $this->app->instance('request', $request);
@@ -49,7 +49,7 @@ it('reads the current request in the messageable blade condition', function () {
         ->and(Blade::check('messageable', 0))->toBeTrue();
 });
 
-it('follows a swapped request in the messageable blade condition', function () {
+it('follows a swapped request in the messageable blade condition', function (): void {
     Carbon::setTestNow('2026-11-29 10:00:00');
     Message::send(['message' => 'Hi', 'ip' => '10.0.0.1']);
 
@@ -61,7 +61,7 @@ it('follows a swapped request in the messageable blade condition', function () {
     expect(Blade::check('messageable', 10))->toBeTrue();
 });
 
-it('still reads the IP and has_read attributes', function () {
+it('still reads the IP and has_read attributes', function (): void {
     $message = Message::send(['message' => 'Hi', 'ip' => '10.0.0.1']);
 
     expect($message->IP)->toBe('10.0.0.1')

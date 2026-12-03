@@ -15,8 +15,6 @@ Each supported Laravel major has its own line, from the package's documented min
 11.x → Laravel 11
 12.x → Laravel 12
 13.x → Laravel 13
-...
-13.x → Laravel 13
 ```
 
 Open fixes against the oldest affected line; maintainers port them to the other lines.
