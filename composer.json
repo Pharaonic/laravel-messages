@@ -37,6 +37,7 @@
         "pharaonic/laravel-has-files": "^10.0"
     },
     "require-dev": {
+        "laravel/boost": "^1.0.2",
         "laravel/pint": "^1.20",
         "orchestra/testbench": "^8.0",
         "pestphp/pest": "^1.23",

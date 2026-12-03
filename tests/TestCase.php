@@ -31,7 +31,7 @@ abstract class TestCase extends Orchestra
 
         Storage::fake('local');
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('name')->nullable();
             $table->string('email')->nullable();
@@ -52,7 +52,7 @@ abstract class TestCase extends Orchestra
         parent::tearDown();
     }
 
-    protected function getPackageProviders($app)
+    protected function getPackageProviders($app): array
     {
         return [
             ImageServiceProvider::class,
@@ -63,7 +63,7 @@ abstract class TestCase extends Orchestra
         ];
     }
 
-    protected function getEnvironmentSetUp($app)
+    protected function getEnvironmentSetUp($app): void
     {
         $app['config']->set('database.default', 'testing');
         $app['config']->set('database.connections.testing', self::connection());
@@ -100,7 +100,7 @@ abstract class TestCase extends Orchestra
         ];
     }
 
-    public function refreshDatabase()
+    public function refreshDatabase(): void
     {
         if ($this->usingInMemoryDatabase()) {
             $this->refreshInMemoryDatabase();
