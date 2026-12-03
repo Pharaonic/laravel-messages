@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 /*
- * Laravel Boost is a development dependency. Third-party guidelines start
- * with Boost 1.8, which needs Laravel 10.49, so a lowest-dependency install
- * (Boost 1.0 on Laravel 10.0) skips these tests and a highest-dependency
- * install runs them. The fixture is an application that requires the package
- * and has it in vendor/, as Boost's discovery expects.
+ * Laravel Boost is a development dependency. Boost reads package guidelines
+ * from 1.3, which needs Laravel 10.49. The tests need Boost 1.8 or later, so
+ * a lowest-dependency install (Boost 1.0 on Laravel 10.0) skips them and a
+ * highest-dependency install runs them. The fixture is an application that
+ * requires the package and has it in vendor/, as Boost's discovery expects.
  */
 
 use Composer\InstalledVersions;
