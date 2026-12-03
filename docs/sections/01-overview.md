@@ -23,14 +23,14 @@ One file per message, stored on the disk and in the directory you configure.
 Mark messages read or unread and list either kind; a read message keeps its first read time.
 
 ### AI Ready {icon="bot"}
-Laravel Boost guideline and skill included, so php artisan boost:install teaches your coding agent the package.
+Laravel Boost guideline and skill included, so php artisan boost:install teaches your coding agent the package on Laravel 12.28.1 and newer (the skill from 12.41.1).
 
 ### Your Table, Your Connection {icon="database"}
 Choose the connection and table the messages live on, and your own `Message` subclass.
 :::
 
 :::success AI Ready
-Messages ships Laravel Boost resources: a guideline loaded in every session and a `messages-development` skill loaded when your agent builds a contact form or an inbox. Run `php artisan boost:install` and Claude Code, Cursor, Codex, Copilot or Gemini CLI store and read messages correctly. See [AI Ready](#ai-ready).
+Messages ships Laravel Boost resources: a guideline loaded in every session and a `messages-development` skill (Boost 2, Laravel 12.41.1 or newer) loaded when your agent builds a contact form or an inbox. On Laravel 12.28.1 or newer, run `php artisan boost:install` and Claude Code, Cursor, Codex, Copilot or Gemini CLI store and read messages correctly. See [AI Ready](#ai-ready).
 :::
 
 :::info Quick Tip

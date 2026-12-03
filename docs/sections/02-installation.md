@@ -1,6 +1,6 @@
 ## Installation
 
-Install the package with Composer. Laravel discovers the service provider, and the migration runs with your own.
+Install the package with Composer. Laravel discovers the service provider, and the migrations run with your own.
 
 ### Requirements
 
@@ -16,13 +16,13 @@ composer require pharaonic/laravel-messages
 
 ### Run Migrations
 
-The package loads its migration automatically. `migrate` creates the `messages` table, next to the `uploads` and `files` tables of Laravel Uploader and Has Files:
+The package loads its migrations automatically. `migrate` creates the `messages` table and indexes its sender columns, next to the `uploads` and `files` tables of Laravel Uploader and Has Files:
 
 ```bash title="Terminal" no-line-numbers
 php artisan migrate
 ```
 
-Set the [`table` and `connection` options](#configuration) before you run it: the migration reads them. To copy the migration into `database/migrations` instead, publish it:
+Set the [`table` and `connection` options](#configuration) before you run it: the migrations read them. To copy the migrations into `database/migrations` instead, publish them:
 
 ```bash title="Terminal" no-line-numbers
 php artisan vendor:publish --tag=messages-migrations
@@ -36,13 +36,13 @@ Publish the configuration file to `config/pharaonic/messages.php` when you need 
 php artisan vendor:publish --tag=messages-config
 ```
 
-Publish the translations to `lang/vendor/messages` to change the package's messages (English and Arabic ship with it):
+Publish the translations to `lang/vendor/messages` (`resources/lang/vendor/messages` when your application keeps a `resources/lang` directory) to change the package's messages (English and Arabic ship with it):
 
 ```bash title="Terminal" no-line-numbers
 php artisan vendor:publish --tag=messages-translations
 ```
 
-The `pharaonic` and `laravel-messages` tags publish the configuration, the migration and the translations.
+The `pharaonic` and `laravel-messages` tags publish the configuration, the migrations and the translations.
 
 :::warning Upgrading from 1.x?
 6.0.0 renames columns and changes `send()`. Read [From 1.x in the Upgrade Guide](#upgrade-guide) before you install it in an existing application.

@@ -6,11 +6,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Pharaonic\Laravel\Messages\Models\Message;
 
-afterEach(function () {
+afterEach(function (): void {
     Carbon::setTestNow();
 });
 
-it('stores the read time', function () {
+it('stores the read time', function (): void {
     Carbon::setTestNow('2026-11-29 10:00:00');
     $message = Message::send(['message' => 'Hi']);
 
@@ -20,7 +20,7 @@ it('stores the read time', function () {
         ->and($message->fresh()->read_at->format('Y-m-d H:i:s'))->toBe('2026-11-29 10:00:00');
 });
 
-it('keeps the first read time', function () {
+it('keeps the first read time', function (): void {
     Carbon::setTestNow('2026-11-29 10:00:00');
     $message = Message::send(['message' => 'Hi']);
     $message->markAsRead();
@@ -32,7 +32,7 @@ it('keeps the first read time', function () {
         ->and($message->fresh()->updated_at->format('Y-m-d H:i:s'))->toBe('2026-11-29 10:00:00');
 });
 
-it('clears the read time when marked as unread', function () {
+it('clears the read time when marked as unread', function (): void {
     $message = Message::send(['message' => 'Hi']);
     $message->markAsRead();
 
@@ -42,7 +42,7 @@ it('clears the read time when marked as unread', function () {
         ->and($message->fresh()->isUnread())->toBeTrue();
 });
 
-it('does not write an unsaved message', function () {
+it('does not write an unsaved message', function (): void {
     $message = new Message(['message' => 'Hi']);
 
     expect($message->markAsRead())->toBeFalse()
@@ -50,7 +50,7 @@ it('does not write an unsaved message', function () {
         ->and(DB::table('messages')->count())->toBe(0);
 });
 
-it('filters with the read and unread scopes', function () {
+it('filters with the read and unread scopes', function (): void {
     $read = Message::send(['message' => 'Read']);
     $read->markAsRead();
     $unread = Message::send(['message' => 'Unread']);
