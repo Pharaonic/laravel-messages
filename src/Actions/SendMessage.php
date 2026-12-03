@@ -14,7 +14,8 @@ use Pharaonic\Laravel\Messages\Services\Settings;
 /**
  * Store a new message, its sender and its attachment in one transaction, then
  * dispatch MessageReceived once the outermost transaction of the message's
- * connection commits (never when it rolls back).
+ * connection commits (never when it rolls back, nor when a model listener
+ * cancels the save).
  *
  * @internal
  */
@@ -60,11 +61,10 @@ final class SendMessage
         $events = MessageEvents::instance();
         $dispatch = $events->enabled();
 
-        $message->getConnection()->transaction(function () use ($message): void {
-            $message->save();
-        });
+        // A model listener can cancel the save without an exception: nothing is stored, so nothing is dispatched.
+        $saved = $message->getConnection()->transaction(fn (): bool => $message->save());
 
-        if ($dispatch) {
+        if ($saved && $dispatch) {
             $events->received($message);
         }
     }
