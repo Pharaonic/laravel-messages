@@ -12,13 +12,13 @@ use Illuminate\Support\Facades\Storage;
 use Pharaonic\Laravel\Messages\Events\MessageReceived;
 use Pharaonic\Laravel\Messages\Models\Message;
 
-it('rolls everything back when a write after the message fails', function () {
+it('rolls everything back when a write after the message fails', function (): void {
     Event::fake([MessageReceived::class]);
     Message::saved(function (): void {
         throw new RuntimeException('Write failed');
     });
 
-    expect(fn () => Message::send(['message' => 'Hi'], null, $this->text()))
+    expect(fn (): Message => Message::send(['message' => 'Hi'], null, $this->text()))
         ->toThrow(RuntimeException::class, 'Write failed');
 
     expect(DB::table('messages')->count())->toBe(0)
@@ -26,7 +26,7 @@ it('rolls everything back when a write after the message fails', function () {
     Event::assertNotDispatched(MessageReceived::class);
 });
 
-it('removes the message, its attachment rows and the stored file when the caller rolls back', function () {
+it('removes the message, its attachment rows and the stored file when the caller rolls back', function (): void {
     DB::beginTransaction();
     Message::send(['message' => 'Hi'], null, $this->text());
     expect(DB::table('files')->count())->toBe(1)
