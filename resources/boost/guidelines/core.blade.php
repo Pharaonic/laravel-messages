@@ -1,6 +1,6 @@
 ## Messages (pharaonic/laravel-messages)
 
-Stores contact form messages from guests or signed-in models in one `messages` table, with an optional attachment through `pharaonic/laravel-has-files`, read state, and a `MessageReceived` event. Use the `messages-development` skill for the full API.
+Stores contact form messages from guests or signed-in models in one `messages` table, with an optional attachment through `pharaonic/laravel-has-files`, read state, and a `MessageReceived` event. With Boost 2 (Laravel 11 and newer), the `messages-development` skill adds the full API.
 
 ### Conventions
 
@@ -8,7 +8,7 @@ Stores contact form messages from guests or signed-in models in one `messages` t
 - Validate the request first and pass only the validated attributes. The package does not read the request; pass `'ip' => $request->ip()` yourself.
 - The sender is any saved Eloquent model, or `null` for a guest. `sender_type`, `sender_id` and `read_at` are not fillable: the sender comes from the argument, the read state from `markAsRead()` and `markAsUnread()`.
 - Read the attachment with `$message->file('attachment')`, the Has Files handler; `$message->attachment` is not a reader.
-- Listen to `Events\MessageReceived` for notifications. It is dispatched after the outermost transaction commits, never for a rolled-back message. Skip it with `Message::withoutMessageEvents(fn () => ...)` (not Eloquent's `withoutEvents()`, which stops the attachment from being stored) or `'events' => false`. In tests, fake it by name (`Event::fake([MessageReceived::class])`).
+- Listen to `Events\MessageReceived` for notifications. It is dispatched after the outermost transaction commits, never for a rolled-back message or a save a model listener cancelled (then `send()` returns the unsaved message: check `$message->exists`). Skip it with `Message::withoutMessageEvents(fn () => ...)` (not Eloquent's `withoutEvents()`, which stops the attachment from being stored) or `'events' => false`. In tests, fake it by name (`Event::fake([MessageReceived::class])`).
 - Throttle the contact route with Laravel's `throttle` middleware; `messageable()` and `@messageable` are deprecated.
 
 ### Main features

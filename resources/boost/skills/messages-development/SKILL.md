@@ -15,7 +15,7 @@ The package is auto-discovered and requires `pharaonic/laravel-has-files`, which
 
 ```bash
 php artisan vendor:publish --tag=messages-config      # config/pharaonic/messages.php
-php artisan vendor:publish --tag=messages-migrations  # optional: copy the migration
+php artisan vendor:publish --tag=messages-migrations  # optional: copy the migrations
 php artisan migrate
 ```
 
@@ -30,7 +30,7 @@ php artisan migrate
 ],
 ```
 
-`table` and `connection` are read when the migration runs. Every option is a string, boolean or null, so `config:cache` works. Publish `--tag=messages-translations` to change the package's messages (English and Arabic).
+`table` and `connection` are read when the migrations run: one creates the table, the other indexes `sender_type` and `sender_id`. Every option is a string, boolean or null, so `config:cache` works. Publish `--tag=messages-translations` to change the package's messages (English and Arabic).
 
 ## Storing a message
 
@@ -66,6 +66,7 @@ public function store(Request $request)
 - The sender is any saved Eloquent model (`morphTo` relation `sender()`), or `null` for a guest. Its `name`, `email`, `mobile_code` and `mobile_number` fill the attributes left out or null; attributes you pass win.
 - An unsaved sender throws `InvalidArgumentException` before anything is written.
 - The message and its attachment are saved in one transaction; a rollback removes the message, its attachment rows and the stored file. `MessageReceived` is dispatched once, after the outermost transaction of the message's connection commits.
+- When a model listener cancels the save (`creating` or `saving` returning `false`), `send()` stores and dispatches nothing and returns the unsaved message without throwing: check `$message->exists`.
 
 ## Reading and read state
 
@@ -119,7 +120,7 @@ Message::withoutMessageEvents(fn () => Message::send($attributes, $user)); // re
 - Never pass `$request->all()`: validate first. Never use `Message::create()` to store a contact message; it skips the sender fallbacks, the attachment and the event.
 - `sender_type`, `sender_id` and `read_at` cannot be mass assigned; pass the sender as the second argument.
 - `Message::withoutEvents()` is Eloquent's: it mutes the model events Has Files stores attachments with. Use `withoutMessageEvents()`.
-- `sender_id` is a string column: compare with `(string) $user->getKey()`. Deleting a sender keeps its messages; `sender` becomes null.
+- `sender_id` is a string column (integer, UUID, ULID and string keys fit; the sender columns are indexed): compare with `(string) $user->getKey()`. Deleting a sender keeps its messages; `sender` becomes null.
 - A message with an attachment must be on Has Files' connection (`pharaonic.files.connection`).
 - The sender fills only attributes with the exact names `name`, `email`, `mobile_code` and `mobile_number`.
 - `messageable()`, `@messageable`, `$message->IP` and `$message->has_read` are deprecated; use the `throttle` middleware, `ip` and `isRead()`.

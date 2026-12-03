@@ -14,7 +14,9 @@ Boost lists the packages in `vendor/` that ship Boost resources: select `pharaon
 
 | Your application | Boost release | Installed from this package |
 | --- | --- | --- |
-| Laravel 10 | Boost 1.x (1.8.13 checked) | Guideline only: Boost 1 has no package skills |
+| Laravel 10.49 or newer | Boost 1.x (1.8.13 checked) | Guideline only: Boost 1 has no package skills |
+
+Laravel 10 releases before 10.49 have no Boost. The `messages-development` skill ships for Boost 2, which needs Laravel 11 or newer, so on Laravel 10 your agent learns the package from the guideline.
 
 After updating the package, refresh them with:
 
@@ -27,7 +29,7 @@ php artisan boost:update
 | Resource | Loaded | Covers |
 | --- | --- | --- |
 | Guideline (`resources/boost/guidelines/core.blade.php`) | In every session | Storing messages with `send()` after validation, the sender, the attachment handler, the event and throttling |
-| Skill `messages-development` | When the agent builds a contact form, an inbox or message notifications | Setup and configuration, `send()` and its sender fallbacks, read state and scopes, attachments, `MessageReceived`, pitfalls and testing |
+| Skill `messages-development` (Boost 2 only) | When the agent builds a contact form, an inbox or message notifications | Setup and configuration, `send()` and its sender fallbacks, read state and scopes, attachments, `MessageReceived`, pitfalls and testing |
 
 :::tip Keep Them Current
 Add `@php artisan boost:update --ansi` to your Composer `post-update-cmd` scripts so the agent always matches the installed release.
