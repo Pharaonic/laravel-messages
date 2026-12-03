@@ -13,7 +13,7 @@ use Pharaonic\Laravel\Messages\Events\MessageReceived;
 use Pharaonic\Laravel\Messages\Models\Message;
 use Pharaonic\Laravel\Messages\Services\AfterCommit;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->received = [];
 
     Event::listen(MessageReceived::class, function (MessageReceived $event): void {
@@ -21,13 +21,13 @@ beforeEach(function () {
     });
 });
 
-it('dispatches after the write without a transaction', function () {
+it('dispatches after the write without a transaction', function (): void {
     Message::send(['message' => 'Hi']);
 
     expect($this->received)->toBe([['message' => 'Hi', 'level' => 0]]);
 });
 
-it('waits for the outermost commit of a caller transaction', function () {
+it('waits for the outermost commit of a caller transaction', function (): void {
     DB::transaction(function (): void {
         Message::send(['message' => 'Hi']);
 
@@ -37,7 +37,7 @@ it('waits for the outermost commit of a caller transaction', function () {
     expect($this->received)->toBe([['message' => 'Hi', 'level' => 0]]);
 });
 
-it('dispatches nothing when the caller rolls back', function () {
+it('dispatches nothing when the caller rolls back', function (): void {
     DB::beginTransaction();
     Message::send(['message' => 'Hi']);
     DB::rollBack();
@@ -47,7 +47,7 @@ it('dispatches nothing when the caller rolls back', function () {
         ->and(AfterCommit::instance()->isPending('testing'))->toBeFalse();
 });
 
-it('dispatches nothing for an inner commit followed by an outer rollback', function () {
+it('dispatches nothing for an inner commit followed by an outer rollback', function (): void {
     DB::beginTransaction();
     DB::transaction(function (): void {
         Message::send(['message' => 'Inner']);
@@ -59,7 +59,7 @@ it('dispatches nothing for an inner commit followed by an outer rollback', funct
         ->and(DB::table('messages')->count())->toBe(0);
 });
 
-it('drops only the messages sent inside an inner rollback', function () {
+it('drops only the messages sent inside an inner rollback', function (): void {
     DB::transaction(function (): void {
         Message::send(['message' => 'Kept']);
 
@@ -72,7 +72,7 @@ it('drops only the messages sent inside an inner rollback', function () {
         ->and(DB::table('messages')->pluck('message')->all())->toBe(['Kept']);
 });
 
-it('never lets a rolled-back message reach a later commit', function () {
+it('never lets a rolled-back message reach a later commit', function (): void {
     DB::beginTransaction();
     Message::send(['message' => 'Rolled back']);
     DB::rollBack();
@@ -84,7 +84,30 @@ it('never lets a rolled-back message reach a later commit', function () {
     expect($this->received)->toBe([['message' => 'Committed', 'level' => 0]]);
 });
 
-it('turns the event off through the configuration', function () {
+it('dispatches nothing and returns the unsaved message when a listener cancels the save', function (): void {
+    Message::creating(fn (): bool => false);
+
+    $message = Message::send(['message' => 'Cancelled'], null, $this->text());
+
+    expect($message->exists)->toBeFalse()
+        ->and(DB::table('messages')->count())->toBe(0)
+        ->and(DB::table('files')->count())->toBe(0)
+        ->and($this->received)->toBe([]);
+});
+
+it('dispatches nothing at commit for a save cancelled inside a caller transaction', function (): void {
+    Message::saving(fn (Message $message): bool => $message->message !== 'Cancelled');
+
+    DB::transaction(function (): void {
+        Message::send(['message' => 'Cancelled']);
+        Message::send(['message' => 'Kept']);
+    });
+
+    expect($this->received)->toBe([['message' => 'Kept', 'level' => 0]])
+        ->and(AfterCommit::instance()->isPending('testing'))->toBeFalse();
+});
+
+it('turns the event off through the configuration', function (): void {
     config()->set('pharaonic.messages.events', false);
 
     Message::send(['message' => 'Hi']);
@@ -93,8 +116,8 @@ it('turns the event off through the configuration', function () {
         ->and(DB::table('messages')->count())->toBe(1);
 });
 
-it('suppresses the event and returns the callback result', function () {
-    $message = Message::withoutMessageEvents(fn () => Message::send(['message' => 'Quiet']));
+it('suppresses the event and returns the callback result', function (): void {
+    $message = Message::withoutMessageEvents(fn (): Message => Message::send(['message' => 'Quiet']));
 
     Message::send(['message' => 'Loud']);
 
@@ -103,17 +126,17 @@ it('suppresses the event and returns the callback result', function () {
         ->and($this->received)->toBe([['message' => 'Loud', 'level' => 0]]);
 });
 
-it('restores the outer scope after a nested one', function () {
+it('restores the outer scope after a nested one', function (): void {
     Message::withoutMessageEvents(function (): void {
-        Message::withoutMessageEvents(fn () => Message::send(['message' => 'Inner']));
+        Message::withoutMessageEvents(fn (): Message => Message::send(['message' => 'Inner']));
         Message::send(['message' => 'Outer']);
     });
 
     expect($this->received)->toBe([]);
 });
 
-it('restores the scope when the callback throws', function () {
-    expect(fn () => Message::withoutMessageEvents(function (): void {
+it('restores the scope when the callback throws', function (): void {
+    expect(fn (): mixed => Message::withoutMessageEvents(function (): void {
         throw new RuntimeException('Boom');
     }))->toThrow(RuntimeException::class, 'Boom');
 
@@ -122,9 +145,9 @@ it('restores the scope when the callback throws', function () {
     expect($this->received)->toBe([['message' => 'After', 'level' => 0]]);
 });
 
-it('keeps a message suppressed when its commit comes after the scope ended', function () {
+it('keeps a message suppressed when its commit comes after the scope ended', function (): void {
     DB::beginTransaction();
-    Message::withoutMessageEvents(fn () => Message::send(['message' => 'Quiet']));
+    Message::withoutMessageEvents(fn (): Message => Message::send(['message' => 'Quiet']));
     Message::send(['message' => 'Loud']);
     DB::commit();
 
@@ -132,17 +155,17 @@ it('keeps a message suppressed when its commit comes after the scope ended', fun
         ->and(DB::table('messages')->count())->toBe(2);
 });
 
-it('keeps eloquent events in the scope so the attachment is stored', function () {
-    $message = Message::withoutMessageEvents(fn () => Message::send(['message' => 'Quiet'], null, $this->text()));
+it('keeps eloquent events in the scope so the attachment is stored', function (): void {
+    $message = Message::withoutMessageEvents(fn (): Message => Message::send(['message' => 'Quiet'], null, $this->text()));
 
     expect($message->fresh()->file('attachment')->exists())->toBeTrue()
         ->and($this->received)->toBe([]);
 });
 
-it('isolates consecutive operations in one worker', function () {
+it('isolates consecutive operations in one worker', function (): void {
     foreach (range(1, 3) as $round) {
         DB::beginTransaction();
-        Message::withoutMessageEvents(fn () => Message::send(['message' => "Quiet {$round}"]));
+        Message::withoutMessageEvents(fn (): Message => Message::send(['message' => "Quiet {$round}"]));
         Message::send(['message' => "Rolled back {$round}"]);
         DB::rollBack();
 
