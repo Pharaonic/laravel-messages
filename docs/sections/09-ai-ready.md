@@ -15,7 +15,8 @@ Boost lists the packages in `vendor/` that ship Boost resources: select `pharaon
 | Your application | Boost release | Installed from this package |
 | --- | --- | --- |
 | Laravel 11.45.3 or newer | Boost 2 (2.10.4 checked) | Guideline and skill |
-| Laravel 11 before 11.45.3 | Boost 1.x | Guideline only: Boost 1 has no package skills |
+
+Laravel 11 releases before 11.45.3 install only Boost 1.0 to 1.1, which reads no package guidelines, so Boost installs nothing from this package there.
 
 After updating the package, refresh them with:
 

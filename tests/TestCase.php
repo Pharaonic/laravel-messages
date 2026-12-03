@@ -32,7 +32,7 @@ abstract class TestCase extends Orchestra
 
         Storage::fake('local');
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('name')->nullable();
             $table->string('email')->nullable();
@@ -53,7 +53,7 @@ abstract class TestCase extends Orchestra
         parent::tearDown();
     }
 
-    protected function getPackageProviders($app)
+    protected function getPackageProviders($app): array
     {
         return [
             ImageServiceProvider::class,
@@ -64,7 +64,7 @@ abstract class TestCase extends Orchestra
         ];
     }
 
-    protected function getEnvironmentSetUp($app)
+    protected function getEnvironmentSetUp($app): void
     {
         $app['config']->set('database.default', 'testing');
         $app['config']->set('database.connections.testing', self::connection());
@@ -104,7 +104,7 @@ abstract class TestCase extends Orchestra
     /**
      * Has Files runs its events after real commits, so tests are not wrapped in a transaction.
      */
-    public function refreshDatabase()
+    public function refreshDatabase(): void
     {
         $this->artisan('migrate:fresh');
         $this->app[Kernel::class]->setArtisan(null);
