@@ -34,4 +34,4 @@ The `model` option names another class. Set it to `Pharaonic\Laravel\Messages\Mo
 
 ### $message->attachment is null
 
-6.x reads the attachment through Has Files: use `$message->file('attachment')`.
+Since 6.0.0 the attachment is read through Has Files: use `$message->file('attachment')`.
