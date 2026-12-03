@@ -3,7 +3,7 @@ view: components.packages.features
 variant: compact
 badge: Key Features
 title: Everything a contact inbox needs
-subtitle: One migration, one model and one call to store a message.
+subtitle: Ready-made migrations, one model and one call to store a message.
 items:
   - icon: mail
     title: One Call to Store
@@ -19,7 +19,7 @@ items:
     text: "`markAsRead()`, `markAsUnread()` and the `read()` and `unread()` scopes, with the first read time kept."
   - icon: bot
     title: AI Ready
-    text: "Ships a Laravel Boost guideline and a `messages-development` skill, so `php artisan boost:install` teaches Claude Code, Cursor, Codex or Copilot the whole API."
+    text: "Ships a Laravel Boost guideline, so on Laravel 10.49 or newer `php artisan boost:install` teaches Claude Code, Cursor, Codex or Copilot the package."
   - icon: database
     title: Your Table, Your Connection
     text: Configure the table, the connection, and the disk and directory of attachments.
