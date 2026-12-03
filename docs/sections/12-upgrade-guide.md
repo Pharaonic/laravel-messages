@@ -1,5 +1,12 @@
 ## Upgrade Guide
 
+### From 9.1 to 9.2
+
+9.2.0 adds a migration and fixes one edge of `send()`; the code you call does not change.
+
+- **Run the migrations:** `php artisan migrate` adds an index on `sender_type` and `sender_id` to the configured table. It only adds the index, so it runs on a table any earlier release created, including one converted from 1.x. If you published the migrations, publish them again (`--tag=messages-migrations`) to copy the new one.
+- **Cancelled saves:** when one of your model listeners cancels the save, `send()` no longer dispatches `MessageReceived`; it stores nothing and returns the unsaved message. Check `$message->exists` if your listeners can refuse messages.
+
 ### From 9.0 to 9.1
 
 9.1.0 changes when `MessageReceived` is dispatched and adds options; the code you call does not change.
