@@ -6,7 +6,7 @@
 
 | Method | Description | Returns |
 | --- | --- | --- |
-| `Message::send(array $attributes, ?Model $sender = null, ?UploadedFile $attachment = null)` | Stores a message, fills missing `name`, `email`, `mobile_code` and `mobile_number` from the sender, stores the attachment, then dispatches `MessageReceived`. Throws `InvalidArgumentException` for an unsaved sender. | `Message` |
+| `Message::send(array $attributes, ?Model $sender = null, ?UploadedFile $attachment = null)` | Stores a message, fills missing `name`, `email`, `mobile_code` and `mobile_number` from the sender, stores the attachment, then dispatches `MessageReceived`. Throws `InvalidArgumentException` for an unsaved sender. When a model listener cancels the save, stores and dispatches nothing and returns the unsaved message. | `Message` |
 | `sender()` | The polymorphic sender relation. | `MorphTo` |
 | `file('attachment')` | The Has Files handler of the attachment. | `SingleFile` |
 | `isRead()` | Whether the message was read. | `bool` |
@@ -36,13 +36,15 @@
 | `sender_id` | string, nullable | Key of the sender. |
 | `created_at`, `updated_at` | timestamps | |
 
+`sender_type` and `sender_id` share the index `<table>_sender_index` (from 13.2.0; on MySQL and MariaDB it covers the first 191 characters of each).
+
 `name`, `email`, `mobile_code`, `mobile_number`, `subject`, `message`, `ip` and `attachment` are fillable. `sender_type`, `sender_id` and `read_at` are not: the sender comes only from the `send()` argument, and the read state only from `markAsRead()` and `markAsUnread()`.
 
 ### Event
 
 | Class | Properties | Dispatched |
 | --- | --- | --- |
-| `Pharaonic\Laravel\Messages\Events\MessageReceived` | `$message` | By `send()`, once per message, after the outermost transaction commits; not on rollback, with `events` off, or inside `withoutMessageEvents()`. |
+| `Pharaonic\Laravel\Messages\Events\MessageReceived` | `$message` | By `send()`, once per message, after the outermost transaction commits; not on rollback, when a model listener cancels the save, with `events` off, or inside `withoutMessageEvents()`. |
 
 ### Configuration and publish tags
 
@@ -58,8 +60,8 @@
 | Tag | Publishes |
 | --- | --- |
 | `messages-config`, `pharaonic-config` | `config/pharaonic/messages.php` |
-| `messages-migrations`, `pharaonic-migrations` | the migration, into `database/migrations` |
-| `messages-translations`, `pharaonic-translations` | the English and Arabic lines, into `lang/vendor/messages` |
+| `messages-migrations`, `pharaonic-migrations` | the migrations, into `database/migrations` |
+| `messages-translations`, `pharaonic-translations` | the English and Arabic lines, into `lang/vendor/messages`, or `resources/lang/vendor/messages` when the application keeps `resources/lang` |
 | `laravel-messages`, `pharaonic` | all three |
 
 ### Translations

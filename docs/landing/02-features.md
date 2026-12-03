@@ -3,7 +3,7 @@ view: components.packages.features
 variant: compact
 badge: Key Features
 title: Everything a contact inbox needs
-subtitle: One migration, one model and one call to store a message.
+subtitle: Ready-made migrations, one model and one call to store a message.
 items:
   - icon: mail
     title: One Call to Store
