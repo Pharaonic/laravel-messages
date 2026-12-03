@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here.
 
+## 10.2.0 - Unreleased
+
+### Added
+
+- A migration, `2026_12_02_000000_add_sender_index_to_messages_table.php`, that indexes `sender_type` and `sender_id` on the configured table and connection, so reading a sender's messages does not scan the table. It only adds the index, so it runs on tables created by any earlier release, and it skips a table that does not exist. On MySQL and MariaDB it indexes the first 191 characters of each column, which fits every InnoDB row format with `utf8mb4`.
+
+### Changed
+
+- The Laravel Boost guideline and `messages-development` skill describe cancelled saves, both migrations and the sender index; run `php artisan boost:update` after updating.
+
+### Fixed
+
+- When a model listener cancels the save (`creating` or `saving` returning `false`), `send()` no longer dispatches `MessageReceived` for the message it did not store; it returns the unsaved message.
+- The AI Ready docs and the guideline say that Boost on Laravel 10 needs 10.49 or newer and installs the guideline only; the `messages-development` skill is for Boost 2 (Laravel 11 and newer).
+- The documentation gives both Laravel 10 locations of published translations: `lang/vendor/messages`, or `resources/lang/vendor/messages` when the application keeps a `resources/lang` directory.
+
 ## 10.1.0 - 2026-12-01
 
 ### Behavior Changes from 10.0.x
